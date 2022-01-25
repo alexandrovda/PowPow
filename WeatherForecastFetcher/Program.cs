@@ -1,0 +1,54 @@
+﻿using System;
+using System.Linq;
+using System.Threading.Tasks;
+using WeatherForecastFetcher.AerisWeather;
+using WeatherForecastFetcher.Domain;
+using WeatherForecastFetcher.Storage;
+
+namespace WeatherForecastFetcher
+{
+    class Program
+    {
+        private static readonly log4net.ILog log = log4net.LogManager.GetLogger("ForecastFetcher");
+        
+        static async Task Main(string[] args)
+        {
+            var weatherClient = new AerisWeatherClient();
+            var weatherStorage = new MongoWeatherStorage("mongodb://powpow:183264@localhost:27017", "powpow");
+
+            log.Info("Starting to get forecasts");
+            
+            var locations = await weatherStorage.GetLocations();
+            var forecastsGotToday = await weatherStorage.GetForecasts(DateTime.Now.Date);
+            var locationsToGetForecastToday = locations
+                .Where(location => forecastsGotToday
+                    .Select(forecast => forecast.Location.Name)
+                    .All(name => name != location.Name));
+            
+            log.Info($"Will get forecats for [{locationsToGetForecastToday.Count()}] location(s)");
+            
+            var todayGotForecasts = locationsToGetForecastToday.Select(async location =>
+            {
+                var forecastResponse = await weatherClient.GetForecast(location);
+                if (!forecastResponse.Success)
+                    return null; //todo log
+                var locationForecast = forecastResponse.Data[0];
+                return new Forecast1
+                {
+                    Interval = locationForecast.Interval,
+                    Location = location,
+                    ObtainedAt = DateTime.Now.Date,
+                    Periods = locationForecast.Periods
+                };
+            }).ToArray();
+            Task.WaitAll(todayGotForecasts);
+
+            foreach (var forecast in todayGotForecasts.Select(task => task.Result).Where(forecast => forecast != null).ToArray())
+            {
+                await weatherStorage.AddForecast(forecast);
+            }
+            
+            log.Info($"Finished!\r\n Obtained forecasts for [{todayGotForecasts.Length}] location(s)");
+        }
+    }
+}

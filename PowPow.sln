@@ -1,0 +1,34 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WeatherForecastFetcher", "WeatherForecastFetcher\WeatherForecastFetcher.csproj", "{BE666CAE-599F-4109-9AAB-E0DB208EBED1}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{AF65BD20-0237-4D7D-BD59-628A39A06E16}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UnitTests", "UnitTests\UnitTests.csproj", "{0DD7F8F2-D066-4EF4-B27E-377793CB90C8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IntegrationTests", "IntegrationTests\IntegrationTests.csproj", "{6ED526F9-2C43-4B67-87AB-8714BEF99649}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{BE666CAE-599F-4109-9AAB-E0DB208EBED1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BE666CAE-599F-4109-9AAB-E0DB208EBED1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BE666CAE-599F-4109-9AAB-E0DB208EBED1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BE666CAE-599F-4109-9AAB-E0DB208EBED1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0DD7F8F2-D066-4EF4-B27E-377793CB90C8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0DD7F8F2-D066-4EF4-B27E-377793CB90C8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0DD7F8F2-D066-4EF4-B27E-377793CB90C8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0DD7F8F2-D066-4EF4-B27E-377793CB90C8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6ED526F9-2C43-4B67-87AB-8714BEF99649}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6ED526F9-2C43-4B67-87AB-8714BEF99649}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6ED526F9-2C43-4B67-87AB-8714BEF99649}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6ED526F9-2C43-4B67-87AB-8714BEF99649}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{0DD7F8F2-D066-4EF4-B27E-377793CB90C8} = {AF65BD20-0237-4D7D-BD59-628A39A06E16}
+		{6ED526F9-2C43-4B67-87AB-8714BEF99649} = {AF65BD20-0237-4D7D-BD59-628A39A06E16}
+	EndGlobalSection
+EndGlobal
