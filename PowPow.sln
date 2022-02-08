@@ -8,6 +8,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UnitTests", "UnitTests\Unit
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IntegrationTests", "IntegrationTests\IntegrationTests.csproj", "{6ED526F9-2C43-4B67-87AB-8714BEF99649}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PowFinder", "PowFinder\PowFinder.csproj", "{F705C05C-2FAF-456F-92F9-4C049CB24650}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Domain", "Domain\Domain.csproj", "{6B6D74A1-B403-4D2B-B7C2-FAEA8AB38B77}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -26,6 +30,14 @@ Global
 		{6ED526F9-2C43-4B67-87AB-8714BEF99649}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{6ED526F9-2C43-4B67-87AB-8714BEF99649}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{6ED526F9-2C43-4B67-87AB-8714BEF99649}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F705C05C-2FAF-456F-92F9-4C049CB24650}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F705C05C-2FAF-456F-92F9-4C049CB24650}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F705C05C-2FAF-456F-92F9-4C049CB24650}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F705C05C-2FAF-456F-92F9-4C049CB24650}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6B6D74A1-B403-4D2B-B7C2-FAEA8AB38B77}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6B6D74A1-B403-4D2B-B7C2-FAEA8AB38B77}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6B6D74A1-B403-4D2B-B7C2-FAEA8AB38B77}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6B6D74A1-B403-4D2B-B7C2-FAEA8AB38B77}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{0DD7F8F2-D066-4EF4-B27E-377793CB90C8} = {AF65BD20-0237-4D7D-BD59-628A39A06E16}

@@ -1,6 +1,6 @@
-using WeatherForecastFetcher.Storage;
+using Domain.Storage;
 
-namespace WeatherForecastFetcher.Domain
+namespace Domain.Domain
 {
     public class Location : MongoStored
     {

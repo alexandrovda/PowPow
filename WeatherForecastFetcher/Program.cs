@@ -1,9 +1,9 @@
 ﻿using System;
 using System.Linq;
 using System.Threading.Tasks;
+using Domain.Domain;
+using Domain.Storage;
 using WeatherForecastFetcher.AerisWeather;
-using WeatherForecastFetcher.Domain;
-using WeatherForecastFetcher.Storage;
 
 namespace WeatherForecastFetcher
 {
@@ -33,12 +33,23 @@ namespace WeatherForecastFetcher
                 if (!forecastResponse.Success)
                     return null; //todo log
                 var locationForecast = forecastResponse.Data[0];
-                return new Forecast1
+                return new Forecast
                 {
                     Interval = locationForecast.Interval,
                     Location = location,
                     ObtainedAt = DateTime.Now.Date,
-                    Periods = locationForecast.Periods
+                    Periods = locationForecast.Periods.Select(period => new OnePeriodForecast
+                    {
+                        Date = period.ValidTime,
+                        MaxTemp = period.MaxTempC,
+                        MinTemp = period.MinTempC,
+                        PrecipitationMM = period.PrecipMM,
+                        SnowCM = period.SnowCM,
+                        SunriseAt = period.Sunrise,
+                        SunsetAt = period.Sunset,
+                        WindDir = period.WindDir,
+                        WindSpeedKPH = period.WindSpeedKPH
+                    }).ToList()
                 };
             }).ToArray();
             Task.WaitAll(todayGotForecasts);

@@ -1,16 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Configuration;
 using System.Linq;
 using System.Threading.Tasks;
+using Domain.Domain;
+using Domain.Storage;
 using FluentAssertions;
-using MongoDB.Driver;
 using NUnit.Framework;
-using WeatherForecastFetcher;
 using WeatherForecastFetcher.AerisWeather;
-using WeatherForecastFetcher.Domain;
-using WeatherForecastFetcher.Storage;
-using Location = WeatherForecastFetcher.Domain.Location;
+using Location = Domain.Domain.Location;
 
 namespace IntegrationTests
 {
@@ -34,27 +31,54 @@ namespace IntegrationTests
             locations = await storage.GetLocations();
             locations.Any(location => location.Name == name).Should().BeFalse();
         }
-        
+
         [Test]
         public async Task ShouldPerformForecastCreateRead()
         {
             var storage = new MongoWeatherStorage(ConnectionString, DataBase);
             var intervalString = Guid.NewGuid().ToString();
             var location = new Location { Latitude = 1.2, Longitude = 2.1, Name = "name" };
-            await storage.AddForecast(new Forecast1
+            await storage.AddForecast(new Forecast
             {
                 Interval = intervalString,
                 Location = location,
-                ObtainedAt = new DateTime(1,1,1),
-                Periods = new List<ForecastData>{new ForecastData{SnowCM = 100}, new ForecastData{SnowIN = 40}}
+                ObtainedAt = new DateTime(1, 1, 1),
+                Periods = new List<OnePeriodForecast>
+                    { new OnePeriodForecast { SnowCM = 100 }, new OnePeriodForecast { PrecipitationMM = 40 } }
             });
 
-            var dbForecasts = await storage.GetForecastsForLocation(location, new DateTime(1,1,1));
+            var dbForecasts = await storage.GetForecastsForLocation(location, new DateTime(1, 1, 1));
             dbForecasts.Where(forecast => forecast.Interval == intervalString).Should().HaveCount(1);
-            
-            var dbForecasts1 = await storage.GetForecastsForLocation(location, new DateTime(2,2,2));
+
+            var dbForecasts1 = await storage.GetForecastsForLocation(location, new DateTime(2, 2, 2));
             dbForecasts1.Should().BeEmpty();
         }
 
+        [Test]
+        public async Task ShouldPerformPowderDayCreateReadUpdate()
+        {
+            var storage = new MongoWeatherStorage(ConnectionString, DataBase);
+            var location = new Location { Latitude = 1.2, Longitude = 2.1, Name = Guid.NewGuid().ToString() };
+            var date = new DateTime(1, 1, 12);
+            var powderDay = new PowderDay
+            {
+                Date = date,
+                Location = location,
+                Periods = new List<PowderDayForecast>
+                    { new PowderDayForecast { ObtainedAt = new DateTime(1, 1, 1), SnowCM = 1 } }
+            };
+            await storage.AddPowderDay(powderDay);
+            var day = storage.GetPowderDay(location, date);
+            day.Periods.Single().SnowCM.Should().Be(1);
+
+            day.Periods.Add(new PowderDayForecast
+            {
+                ObtainedAt = new DateTime(1, 1, 2), SnowCM = 2
+            });
+            await storage.UpdatePowderDay(day);
+            var day2 = (await storage.GetAllPowderDaysAfter(date)).Single(pday => pday.Id == day.Id);
+            day2.Periods.Count().Should().Be(2);
+            day2.Periods[1].SnowCM.Should().Be(2);
+        }
     }
 }

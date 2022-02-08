@@ -1,6 +1,6 @@
 using MongoDB.Bson.Serialization.Attributes;
 
-namespace WeatherForecastFetcher.Storage
+namespace Domain.Storage
 {
     public class MongoStored
     {

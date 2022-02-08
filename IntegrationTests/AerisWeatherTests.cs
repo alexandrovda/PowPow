@@ -1,12 +1,9 @@
 ﻿using System;
 using System.Threading.Tasks;
 using FluentAssertions;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Converters;
-using Newtonsoft.Json.Serialization;
 using NUnit.Framework;
 using WeatherForecastFetcher.AerisWeather;
-using Location = WeatherForecastFetcher.Domain.Location;
+using Location = Domain.Domain.Location;
 
 namespace IntegrationTests
 {
