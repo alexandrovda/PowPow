@@ -12,6 +12,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PowFinder", "PowFinder\PowF
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Domain", "Domain\Domain.csproj", "{6B6D74A1-B403-4D2B-B7C2-FAEA8AB38B77}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "helloworld", "helloworld\helloworld.csproj", "{169A6ECB-1191-4BDA-A73A-10EF196BA8AD}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -38,6 +40,10 @@ Global
 		{6B6D74A1-B403-4D2B-B7C2-FAEA8AB38B77}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{6B6D74A1-B403-4D2B-B7C2-FAEA8AB38B77}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{6B6D74A1-B403-4D2B-B7C2-FAEA8AB38B77}.Release|Any CPU.Build.0 = Release|Any CPU
+		{169A6ECB-1191-4BDA-A73A-10EF196BA8AD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{169A6ECB-1191-4BDA-A73A-10EF196BA8AD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{169A6ECB-1191-4BDA-A73A-10EF196BA8AD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{169A6ECB-1191-4BDA-A73A-10EF196BA8AD}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{0DD7F8F2-D066-4EF4-B27E-377793CB90C8} = {AF65BD20-0237-4D7D-BD59-628A39A06E16}

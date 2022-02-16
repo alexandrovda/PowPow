@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Linq;
 using System.Threading.Tasks;
+using Domain.Domain;
 using Domain.Storage;
 
 namespace PowFinder
@@ -31,11 +32,12 @@ namespace PowFinder
             {
                 var locationForecast = forecast.Periods.Where(period => period.SnowCM >= DesiredSnowCm)
                     .Select(period => (locationName: forecast.Location.Name, date: period.Date, snow: period.SnowCM))
+                    .OrderBy(powderDay => powderDay.date)
                     .ToList();
                     //.ToDictionary(period => period.locationName, period => (date: period.date, snow: period.snow));
                     foreach (var powderDay in locationForecast)
                     {
-                        Log.Info($"For [{powderDay.locationName} found PowderDay at [{powderDay.date}] with [{powderDay.snow}] cm of snow]");
+                        Log.Info($"For [{powderDay.locationName}] found PowderDay at [{powderDay.date}] with [{powderDay.snow}] cm of snow");
                     }
             }
         }
