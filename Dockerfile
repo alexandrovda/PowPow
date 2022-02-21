@@ -5,7 +5,7 @@ WORKDIR /source
 # copy csproj and restore as distinct layers
 COPY *.sln .
 COPY helloworld/*.csproj ./helloworld/
-RUN dotnet restore
+RUN dotnet restore ./helloworld/helloworld.csproj
 
 # copy everything else and build app
 COPY helloworld/. ./helloworld/
