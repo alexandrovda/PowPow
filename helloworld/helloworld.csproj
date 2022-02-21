@@ -4,7 +4,7 @@
         <OutputType>Exe</OutputType>
         <TargetFramework>netcoreapp3.1</TargetFramework>
         <SetLinkMetadataAutomatically>false</SetLinkMetadataAutomatically>
-        <TargetFrameworks>netcoreapp3.1</TargetFrameworks>>
+        <TargetFrameworks>netcoreapp3.1</TargetFrameworks>
     </PropertyGroup>
 
 </Project>
