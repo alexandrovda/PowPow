@@ -5,21 +5,30 @@ using System.Threading.Tasks;
 using Domain.Domain;
 using Domain.Storage;
 using FluentAssertions;
+using Infrastructure;
 using NUnit.Framework;
-using WeatherForecastFetcher.AerisWeather;
 using Location = Domain.Domain.Location;
 
 namespace IntegrationTests
 {
     public class MongoPersistenceTests
     {
-        private const string ConnectionString = "mongodb://powpow:183264@localhost:27017";
-        private const string DataBase = "testPowPow";
+        private string _connectionString;
+        private string _dataBase;
 
+
+        [OneTimeSetUp]
+        public void Setup()
+        {
+            var settings = SettingsProvider.Get();
+            _connectionString = settings.MongoConnectionString;
+            _dataBase = settings.MongoDataBase;
+        }
+         
         [Test]
         public async Task ShouldPerformLocationCreateReadDelete()
         {
-            var storage = new MongoWeatherStorage(ConnectionString, DataBase);
+            var storage = new MongoWeatherStorage(_connectionString, _dataBase);
             var name = Guid.NewGuid().ToString();
             await storage.AddLocation(new Location { Latitude = 1.2, Longitude = 2.1, Name = name });
 
@@ -35,7 +44,7 @@ namespace IntegrationTests
         [Test]
         public async Task ShouldPerformForecastCreateRead()
         {
-            var storage = new MongoWeatherStorage(ConnectionString, DataBase);
+            var storage = new MongoWeatherStorage(_connectionString, _dataBase);
             var intervalString = Guid.NewGuid().ToString();
             var location = new Location { Latitude = 1.2, Longitude = 2.1, Name = "name" };
             await storage.AddForecast(new Forecast
@@ -57,7 +66,7 @@ namespace IntegrationTests
         [Test]
         public async Task ShouldPerformPowderDayCreateReadUpdate()
         {
-            var storage = new MongoWeatherStorage(ConnectionString, DataBase);
+            var storage = new MongoWeatherStorage(_connectionString, _dataBase);
             var location = new Location { Latitude = 1.2, Longitude = 2.1, Name = Guid.NewGuid().ToString() };
             var date = new DateTime(1, 1, 12);
             var powderDay = new PowderDay

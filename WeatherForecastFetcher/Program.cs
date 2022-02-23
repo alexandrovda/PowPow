@@ -3,6 +3,8 @@ using System.Linq;
 using System.Threading.Tasks;
 using Domain.Domain;
 using Domain.Storage;
+using Infrastructure;
+using Microsoft.Extensions.Configuration;
 using WeatherForecastFetcher.AerisWeather;
 
 namespace WeatherForecastFetcher
@@ -10,11 +12,13 @@ namespace WeatherForecastFetcher
     class Program
     {
         private static readonly log4net.ILog log = log4net.LogManager.GetLogger("ForecastFetcher");
-        
+
         static async Task Main(string[] args)
         {
-            var weatherClient = new AerisWeatherClient();
-            var weatherStorage = new MongoWeatherStorage("mongodb://powpow:183264@localhost:27017", "powpow");
+            var settings = SettingsProvider.Get();
+            
+            var weatherClient = new AerisWeatherClient(settings.RapidApiHost, settings.RapidApiApiKey);
+            var weatherStorage = new MongoWeatherStorage(settings.MongoConnectionString, settings.MongoDataBase);
 
             log.Info("Starting to get forecasts");
             

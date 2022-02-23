@@ -10,10 +10,24 @@
       <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
       <PackageReference Include="NUnit" Version="3.13.2" />
       <PackageReference Include="System.Configuration.ConfigurationManager" Version="4.5.0" />
+      <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="6.0.0" />
     </ItemGroup>
 
     <ItemGroup>
       <ProjectReference Include="..\WeatherForecastFetcher\WeatherForecastFetcher.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Content Include="..\secrets.json">
+        <Link>secrets.json</Link>
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      </Content>
+    </ItemGroup>
+
+    <ItemGroup>
+      <None Update="settings.json">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      </None>
     </ItemGroup>
 
 </Project>

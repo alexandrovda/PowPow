@@ -3,22 +3,22 @@ using System.Linq;
 using System.Threading.Tasks;
 using Domain.Domain;
 using Domain.Storage;
+using Infrastructure;
 
 namespace PowFinder
 {
     class Program
     {
-        private static readonly MongoWeatherStorage WeatherStorage;
+        private static MongoWeatherStorage WeatherStorage;
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger("ForecastFetcher");
         private const int DesiredSnowCm = 5;
 
-        static Program()
-        {
-            WeatherStorage = new MongoWeatherStorage("mongodb://powpow:183264@localhost:27017", "powpow"); //todo to ISettings
-        }
 
         static async Task Main(string[] args)
         {
+            var settings = SettingsProvider.Get();
+            WeatherStorage = new MongoWeatherStorage(settings.MongoConnectionString, settings.MongoDataBase); //todo to ISettings
+            
             //для каждого powderDay найти прогноз, полученный сегодня
             //записать его в коллекцию PowderDays {location, PowDate, [{obtainedDate, snowCm}, ...]}
             //var powderDays = await WeatherStorage.GetAllPowderDaysAfter(DateTime.Now);

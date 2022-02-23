@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
 using FluentAssertions;
+using Infrastructure;
 using NUnit.Framework;
 using WeatherForecastFetcher.AerisWeather;
 using Location = Domain.Domain.Location;
@@ -9,15 +10,23 @@ namespace IntegrationTests
 {
     public class AerisWeatherTests
     {
+        private Settings _settings;
+
+        [OneTimeSetUp]
+        public void Setup()
+        {
+            _settings = SettingsProvider.Get();
+        }
+
         [Test]
         public async Task ShouldGetForecast()
         {
             var location = new Location {Latitude = 57.4497, Longitude = 59.9667};
-            var a = await new AerisWeatherClient().GetForecast(location);
+            var forecast = await new AerisWeatherClient(_settings.RapidApiHost, _settings.RapidApiApiKey).GetForecast(location);
             
-            a.Success.Should().BeTrue();
-            a.Data[0].Periods[0].Weather.Should().NotBeNullOrEmpty();
-            a.Data[0].Periods[0].ValidTime.Date.Should().Be(DateTime.Now.Date);
+            forecast.Success.Should().BeTrue();
+            forecast.Data[0].Periods[0].Weather.Should().NotBeNullOrEmpty();
+            forecast.Data[0].Periods[0].ValidTime.Date.Should().Be(DateTime.Now.Date);
         }
     }
 }

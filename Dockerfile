@@ -4,16 +4,16 @@ WORKDIR /source
 
 # copy csproj and restore as distinct layers
 COPY *.sln .
-COPY helloworld/*.csproj ./helloworld/
-RUN dotnet restore ./helloworld/helloworld.csproj
+COPY PowFinder/*.csproj ./PowFinder/
+RUN dotnet restore ./PowFinder/PowFinder.csproj
 
 # copy everything else and build app
-COPY helloworld/. ./helloworld/
-WORKDIR /source/helloworld
+COPY PowFinder/. ./PowFinder/
+WORKDIR /source/PowFinder
 RUN dotnet publish --runtime=linux-x64 -c release -o /app --no-restore
 
 # final stage/image
 FROM mcr.microsoft.com/dotnet/aspnet:6.0
 WORKDIR /app
 COPY --from=build /app ./
-ENTRYPOINT ["dotnet", "helloworld.dll"]
+ENTRYPOINT ["dotnet", "PowFinder.dll"]

@@ -11,18 +11,28 @@ namespace WeatherForecastFetcher.AerisWeather
 {
     public class AerisWeatherClient
     {
+        private readonly string rapidApiHost;
+        private readonly string rapidApiApiKey;
+
+        public AerisWeatherClient(string rapidApiHost, string rapidApiApiKey)
+        {
+            this.rapidApiHost = rapidApiHost;
+            this.rapidApiApiKey = rapidApiApiKey;
+        }
+
         public async Task<Response<LocationForecast>> GetForecast(Domain.Domain.Location location)
         {
             var client = new HttpClient();
             var periodsToGet = 14;
+            
             var request = new HttpRequestMessage
             {
                 Method = HttpMethod.Get,
                 RequestUri = new Uri($"https://aerisweather1.p.rapidapi.com/forecasts/{location.Latitude.ToString("G", CultureInfo.InvariantCulture)},{location.Longitude.ToString("G", CultureInfo.InvariantCulture)}?plimit={periodsToGet}"),
                 Headers =
                 {
-                    { "x-rapidapi-host", "aerisweather1.p.rapidapi.com" },
-                    { "x-rapidapi-key", "3d90403a07msh62be60690872612p1e2bd2jsn1aab00f3d90b" },
+                    { "x-rapidapi-host", rapidApiHost },
+                    { "x-rapidapi-key", rapidApiApiKey },
                 }
             };
 
