@@ -33,10 +33,10 @@ namespace PowFinder
                     //в каждом прогнозе поискать день с заданным кол-вом снега
                     //если день нашелся и его нет в PowderDays, записать его в коллекцию PowderDays {location, PowDate, [{obtainedDate, snowCm}, ...]}
 
-                    var obtainedAt = DateTime.Now.Date.AddDays(-0);
+                    var obtainedAt = DateTime.Now.Date.AddDays(-0).ToUniversalTime();
                     var forecasts = await WeatherStorage.GetForecasts(obtainedAt);
                     
-                    Log.Info($"At [{obtainedAt}] we had [{forecasts.Count}] forecasts");
+                    Log.Info($"At [{obtainedAt}]UTC we had [{forecasts.Count}] forecasts");
                     
                     foreach (var forecast in forecasts)
                     {
