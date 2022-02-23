@@ -11,7 +11,7 @@ namespace PowFinder
     class Program
     {
         private static MongoWeatherStorage WeatherStorage;
-        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger("ForecastFetcher");
+        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger("PowFinder");
         private const int DesiredSnowCm = 5;
 
 
