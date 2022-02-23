@@ -19,8 +19,7 @@ namespace PowFinder
         {
             while (true)
             {
-                Log.Info("Its time to find some powder days!!!");
-                Log.Error("Its time to find some powder days!!!");
+                Log.Info("It's time to find some powder days!!!");
                 try
                 {
                     var settings = SettingsProvider.Get();
@@ -35,6 +34,9 @@ namespace PowFinder
                     //если день нашелся и его нет в PowderDays, записать его в коллекцию PowderDays {location, PowDate, [{obtainedDate, snowCm}, ...]}
 
                     var forecasts = await WeatherStorage.GetForecasts(DateTime.Now.Date.AddDays(-0));
+                    
+                    Log.Info($"Today we have [{forecasts.Count}] forecasts");
+                    
                     foreach (var forecast in forecasts)
                     {
                         var locationForecast = forecast.Periods.Where(period => period.SnowCM >= DesiredSnowCm)
@@ -45,8 +47,7 @@ namespace PowFinder
                         //.ToDictionary(period => period.locationName, period => (date: period.date, snow: period.snow));
                         foreach (var powderDay in locationForecast)
                         {
-                            Log.Info(
-                                $"For [{powderDay.locationName}] found PowderDay at [{powderDay.date}] with [{powderDay.snow}] cm of snow");
+                            Log.Info($"For [{powderDay.locationName}] found PowderDay at [{powderDay.date}] with [{powderDay.snow}] cm of snow");
                         }
                     }
                 }

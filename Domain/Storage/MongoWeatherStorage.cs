@@ -11,14 +11,14 @@ namespace Domain.Storage
     public class MongoWeatherStorage : IWeatherStorage
     {
         private readonly IMongoClient _mongoClient;
-        private readonly string _dataBase;
+        private readonly string _dataBaseName;
         private readonly IMongoDatabase _database;
 
-        public MongoWeatherStorage(string connectionString, string dataBase)
+        public MongoWeatherStorage(string connectionString, string dataBaseName)
         {
-            _dataBase = dataBase;
+            _dataBaseName = dataBaseName;
             _mongoClient = new MongoClient(connectionString);
-            _database = _mongoClient.GetDatabase(_dataBase);
+            _database = _mongoClient.GetDatabase(_dataBaseName);
         }
 
         public Task<List<Location>> GetLocations()
