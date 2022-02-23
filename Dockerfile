@@ -15,6 +15,7 @@ RUN dotnet restore ./PowFinder/PowFinder.csproj
 # copy everything else and build app
 COPY ./ .
 WORKDIR /source/PowFinder
+RUN echo "{}" > secrets.json
 RUN dotnet publish --runtime=linux-x64 -c release -o /app --no-restore
 
 # final stage/image
