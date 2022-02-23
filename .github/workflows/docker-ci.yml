@@ -38,6 +38,6 @@ jobs:
         uses: docker/build-push-action@v2
         with:
           context: .
-          file: ./Dockerfile
+          file: ./PowFinder/Dockerfile
           push: true
-          tags: ${{ secrets.DOCKER_HUB_USERNAME }}/repo:latest
+          tags: ${{ secrets.DOCKER_HUB_USERNAME }}/powfinder:latest
