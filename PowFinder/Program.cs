@@ -19,6 +19,8 @@ namespace PowFinder
         {
             while (true)
             {
+                Log.Info("Its time to find some powder days!!!");
+                Log.Error("Its time to find some powder days!!!");
                 try
                 {
                     var settings = SettingsProvider.Get();
