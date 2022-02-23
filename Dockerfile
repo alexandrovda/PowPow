@@ -22,4 +22,5 @@ RUN dotnet publish --runtime=linux-x64 -c release -o /app --no-restore
 FROM mcr.microsoft.com/dotnet/aspnet:6.0
 WORKDIR /app
 COPY --from=build /app ./
+ENV TZ Asia/Yekaterinburg
 ENTRYPOINT ["dotnet", "PowFinder.dll"]
