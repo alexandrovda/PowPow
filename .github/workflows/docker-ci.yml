@@ -44,8 +44,8 @@ jobs:
           
       - name: Build and push WeatherForecastFetcher
         uses: docker/build-push-action@v2
-          with:
-            context: .
-            file: ./WeatherForecastFetcher/Dockerfile
-            push: true
-            tags: ${{ secrets.DOCKER_HUB_USERNAME }}/fc_fetcher:latest
+        with:
+          context: .
+          file: ./WeatherForecastFetcher/Dockerfile
+          push: true
+          tags: ${{ secrets.DOCKER_HUB_USERNAME }}/fc_fetcher:latest
