@@ -56,7 +56,7 @@ namespace PowFinder
                 {
                     Log.Error(e);
                 }
-                Thread.Sleep(5000);
+                Thread.Sleep(TimeSpan.FromHours(12));
             }
         }
     }
