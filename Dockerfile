@@ -8,11 +8,12 @@ COPY Domain/*.csproj ./Domain/
 RUN dotnet restore ./Domain/Domain.csproj
 COPY Infrastructure/*.csproj ./Infrastructure/
 RUN dotnet restore ./Infrastructure/Infrastructure.csproj
+
 COPY PowFinder/*.csproj ./PowFinder/
 RUN dotnet restore ./PowFinder/PowFinder.csproj
 
 # copy everything else and build app
-COPY PowFinder/. ./PowFinder/
+COPY ./ .
 WORKDIR /source/PowFinder
 RUN dotnet publish --runtime=linux-x64 -c release -o /app --no-restore
 
