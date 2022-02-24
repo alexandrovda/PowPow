@@ -10,19 +10,19 @@ namespace IntegrationTests
 {
     public class AerisWeatherTests
     {
-        private Settings _settings;
+        private Secrets _secrets;
 
         [OneTimeSetUp]
         public void Setup()
         {
-            _settings = SettingsProvider.Get();
+            _secrets = SettingsProvider.GetSecrets();
         }
 
         [Test]
         public async Task ShouldGetForecast()
         {
             var location = new Location {Latitude = 57.4497, Longitude = 59.9667};
-            var forecast = await new AerisWeatherClient(_settings.RapidApiHost, _settings.RapidApiApiKey).GetForecast(location);
+            var forecast = await new AerisWeatherClient(_secrets.RapidApi.Host, _secrets.RapidApi.ApiKey).GetForecast(location);
             
             forecast.Success.Should().BeTrue();
             forecast.Data[0].Periods[0].Weather.Should().NotBeNullOrEmpty();

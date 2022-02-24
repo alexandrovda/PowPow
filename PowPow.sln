@@ -12,7 +12,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PowFinder", "PowFinder\PowF
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Domain", "Domain\Domain.csproj", "{6B6D74A1-B403-4D2B-B7C2-FAEA8AB38B77}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "helloworld", "helloworld\helloworld.csproj", "{169A6ECB-1191-4BDA-A73A-10EF196BA8AD}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PowAlertTelegramBot", "PowAlertTelegramBot\PowAlertTelegramBot.csproj", "{169A6ECB-1191-4BDA-A73A-10EF196BA8AD}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Source", "Source", "{B50B79B7-3326-435D-843F-1E1722316C64}"
 	ProjectSection(SolutionItems) = preProject

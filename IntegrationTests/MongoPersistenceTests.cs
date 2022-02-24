@@ -20,9 +20,10 @@ namespace IntegrationTests
         [OneTimeSetUp]
         public void Setup()
         {
-            var settings = SettingsProvider.Get();
-            _connectionString = settings.MongoConnectionString;
-            _dataBase = settings.MongoDataBase;
+            var settings = SettingsProvider.GetSettings();
+            var secrets = SettingsProvider.GetSecrets();
+            _connectionString = secrets.Mongo.ConnectionString;
+            _dataBase = settings.Mongo.DataBaseName;
         }
          
         [Test]

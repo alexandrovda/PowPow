@@ -2,7 +2,6 @@
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Domain.Domain;
 using Domain.Storage;
 using Infrastructure;
 
@@ -22,8 +21,9 @@ namespace PowFinder
                 Log.Info("It's time to find some powder days!!!");
                 try
                 {
-                    var settings = SettingsProvider.Get();
-                    WeatherStorage = new MongoWeatherStorage(settings.MongoConnectionString, settings.MongoDataBase); //todo to ISettings
+                    var settings = SettingsProvider.GetSettings();
+                    var secrets = SettingsProvider.GetSecrets();
+                    WeatherStorage = new MongoWeatherStorage(secrets.Mongo.ConnectionString, settings.Mongo.DataBaseName); //todo to ISettings
 
                     //для каждого powderDay найти прогноз, полученный сегодня
                     //записать его в коллекцию PowderDays {location, PowDate, [{obtainedDate, snowCm}, ...]}
@@ -33,23 +33,26 @@ namespace PowFinder
                     //в каждом прогнозе поискать день с заданным кол-вом снега
                     //если день нашелся и его нет в PowderDays, записать его в коллекцию PowderDays {location, PowDate, [{obtainedDate, snowCm}, ...]}
 
-                    var obtainedAt = DateTime.Now.Date.AddDays(-0);
+                    var obtainedAt = DateTime.Now.Date.AddDays(0);
                     var forecasts = await WeatherStorage.GetForecasts(obtainedAt);
-                    
+
                     Log.Info($"At [{obtainedAt}]UTC we had [{forecasts.Count}] forecasts");
-                    
-                    foreach (var forecast in forecasts)
+
+                    var powderDayInfos = forecasts
+                        .Select(forecast =>
+                            (locationName: forecast.Location.Name,
+                                powderDays: forecast.Periods
+                                    .Where(period => period.SnowCM >= DesiredSnowCm)
+                                    .Select(period => (date: period.Date, snow: period.SnowCM))
+                                    .OrderBy(powderDay => powderDay.date)
+                                    .ToArray()
+                            ))
+                        .SelectMany(powderDaysForLocation => powderDaysForLocation.powderDays.Select(powderDay =>
+                            (locationName: powderDaysForLocation.locationName, powderDay: powderDay)))
+                        .ToArray();
+                    foreach (var (locationName, (date, snow)) in powderDayInfos)
                     {
-                        var locationForecast = forecast.Periods.Where(period => period.SnowCM >= DesiredSnowCm)
-                            .Select(period =>
-                                (locationName: forecast.Location.Name, date: period.Date, snow: period.SnowCM))
-                            .OrderBy(powderDay => powderDay.date)
-                            .ToList();
-                        //.ToDictionary(period => period.locationName, period => (date: period.date, snow: period.snow));
-                        foreach (var powderDay in locationForecast)
-                        {
-                            Log.Info($"For [{powderDay.locationName}] found PowderDay at [{powderDay.date}] with [{powderDay.snow}] cm of snow");
-                        }
+                        Log.Info($"For [{locationName}] found PowderDay at [{date}] with [{snow}] cm of snow");
                     }
                 }
                 catch (Exception e)

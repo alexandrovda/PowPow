@@ -1,21 +1,28 @@
-using Microsoft.Extensions.Configuration;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Converters;
+using Newtonsoft.Json.Serialization;
 
 namespace Infrastructure;
 
 public static class SettingsProvider
 {
-    public static Settings Get()
+    public static Settings GetSettings()
     {
-        IConfiguration config = new ConfigurationBuilder()
-            .AddJsonFile("secrets.json")
-            .AddJsonFile("settings.json")
-            .Build();
-            
-        var mongoConnectionString = config.GetRequiredSection("Mongo")["ConnectionString"];
-        var mongoDataBase = config.GetRequiredSection("Settings")["MongoDataBase"];
-        var rapidApiApiKey = config.GetRequiredSection("RapidApi")["ApiKey"];
-        var RapidApiHost = config.GetRequiredSection("RapidApi")["RapidApiHost"];
+        return DeserializeObject<Settings>("settings.json");
+    }
+    
+    public static Secrets GetSecrets()
+    {
+        return DeserializeObject<Secrets>("secrets.json");
+    }
 
-        return new Settings(mongoDataBase, mongoConnectionString, RapidApiHost, rapidApiApiKey);
+    private static T DeserializeObject<T>(string fileName)
+    {
+        var file = File.ReadAllText(fileName);
+        var jsonSerializerSettings = new JsonSerializerSettings
+        {
+            Converters = { new StringEnumConverter(typeof(CamelCaseNamingStrategy)) }
+        };
+        return JsonConvert.DeserializeObject<T>(file, jsonSerializerSettings);
     }
 }

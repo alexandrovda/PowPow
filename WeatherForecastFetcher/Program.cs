@@ -5,7 +5,6 @@ using System.Threading.Tasks;
 using Domain.Domain;
 using Domain.Storage;
 using Infrastructure;
-using Microsoft.Extensions.Configuration;
 using WeatherForecastFetcher.AerisWeather;
 
 namespace WeatherForecastFetcher
@@ -16,10 +15,11 @@ namespace WeatherForecastFetcher
 
         static async Task Main(string[] args)
         {
-            var settings = SettingsProvider.Get();
+            var secrets = SettingsProvider.GetSecrets();
+            var settings = SettingsProvider.GetSettings();
 
-            var weatherClient = new AerisWeatherClient(settings.RapidApiHost, settings.RapidApiApiKey);
-            var weatherStorage = new MongoWeatherStorage(settings.MongoConnectionString, settings.MongoDataBase);
+            var weatherClient = new AerisWeatherClient(secrets.RapidApi.Host, secrets.RapidApi.ApiKey);
+            var weatherStorage = new MongoWeatherStorage(secrets.Mongo.ConnectionString, settings.Mongo.DataBaseName);
 
             while (true)
             {

@@ -1,6 +1,5 @@
 {
-  "Settings": {
-    "MongoDataBase": "testPowPow",
-    "RapidApiHost": "aerisweather1.p.rapidapi.com"
+  "mongo": {
+    "dataBaseName": "testPowPow"
   }
 }
