@@ -75,7 +75,7 @@ namespace WeatherForecastFetcher
                 catch (Exception e)
                 {
                     log.Error(e);
-                    needRetry = true;
+                    needRetry = false; //todo 
                 }
 
                 Thread.Sleep(needRetry ? TimeSpan.FromSeconds(10) : TimeSpan.FromHours(1));
