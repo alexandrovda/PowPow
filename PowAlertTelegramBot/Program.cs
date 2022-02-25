@@ -75,13 +75,13 @@ namespace PowAlertTelegramBot
             catch (Exception e)
             {
                 Log.Error(e);
-                response = "Произошла внутренняя ошибка. Будем разбираться =)";
+                response = "Произошла внутренняя ошибка. Будем разбираться =\\)";//todo
             }
             response = response.Replace(".", "\\.")
                 .Replace("#", "\\#")
                 .Replace("-", "\\-")
-                .Replace("(", "\\(")
-                .Replace(")", "\\)")
+                //.Replace("(", "\\(")
+                //.Replace(")", "\\)")
                 .Replace("=", "\\=");//todo
             return await client.SendTextMessageAsync(update.Message.Chat.Id, response,  ParseMode.MarkdownV2, cancellationToken: cancellationToken);
             
