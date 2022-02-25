@@ -47,28 +47,44 @@ namespace PowAlertTelegramBot
 
         private static async Task<Message> UpdateHandler(ITelegramBotClient client, Update update, CancellationToken cancellationToken)
         {
-            if (update.Type != UpdateType.Message || update.Message == null)
+            string response = null;
+            try
             {
-                Log.Info($"Recived update with type [{update.Type}]");
-                return null;
+                if (update.Type != UpdateType.Message || update.Message == null)
+                {
+                    Log.Info($"Recived update with type [{update.Type}]");
+                    return null;
+                }
+
+                var messageText = update.Message.Text;
+                Log.Info($"Recived message with text [{messageText}] from [{update.Message.Chat.Id}:{update.Message.Chat.Username}]");
+
+                response = messageText switch
+                {
+                    "/locations" => await GetLocations(),
+                    "/forecast" => await GetPowderDaysMessage(),
+                    _ => "Используй /locations или /forecast"
+                };
+
+                //Characters '_', '*', '[', ']', '(', ')', '~', '`', '>', '#', '+', '-', '=', '|', '{', '}', '.', '!' are reserved and must be escaped with the preceding '\'
+                if (string.IsNullOrEmpty(response))
+                {
+                    response = "Пока снега не обещают, ждем..";
+                }
             }
-
-            var messageText = update.Message.Text;
-            Log.Info($"Recived message with text [{messageText}] from [{update.Message.Chat.Id}:{update.Message.Chat.Username}]");
-
-            var response = messageText switch
+            catch (Exception e)
             {
-                "/locations" => await GetLocations(),
-                "/forecast" => await GetPowderDaysMessage(),
-                _ => "Используй /locations или /forecast"
-            };
-
-            //Characters '_', '*', '[', ']', '(', ')', '~', '`', '>', '#', '+', '-', '=', '|', '{', '}', '.', '!' are reserved and must be escaped with the preceding '\'
+                Log.Error(e);
+                response = "Произошла внутренняя ошибка. Будем разбираться =)";
+            }
             response = response.Replace(".", "\\.")
                 .Replace("#", "\\#")
                 .Replace("-", "\\-")
+                .Replace("(", "\\(")
+                .Replace(")", "\\)")
                 .Replace("=", "\\=");//todo
             return await client.SendTextMessageAsync(update.Message.Chat.Id, response,  ParseMode.MarkdownV2, cancellationToken: cancellationToken);
+            
         }
 
         private static async Task<string> GetLocations()
@@ -91,7 +107,10 @@ namespace PowAlertTelegramBot
             var obtainedAt = DateTime.Now.Date.AddDays(0);
             var forecasts = await _weatherStorage.GetForecasts(obtainedAt);
             Log.Info($"At [{obtainedAt}] we had [{forecasts.Count}] forecasts");
-
+            if (forecasts.Count == 0)
+            {
+                return "Сегодня прогноз еще не получили, попробуй позже..";
+            }
             var powderDays = FindPowderDays(forecasts);
             var message = string.Join("\r\n",
                 powderDays
