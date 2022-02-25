@@ -1,22 +1,24 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
-using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Domain.Domain;
 using Domain.Storage;
 using Infrastructure;
+using log4net;
 using Telegram.Bot;
 using Telegram.Bot.Extensions.Polling;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
+using Location = Domain.Domain.Location;
 
 namespace PowAlertTelegramBot
 {
     class Program
     {
-        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger("PowAlertTelegramBot");
+        private static readonly ILog Log = LogManager.GetLogger("PowAlertTelegramBot");
         private static MongoWeatherStorage _weatherStorage;
         private const double DesiredSnowCm = 5.0;
 
@@ -30,33 +32,6 @@ namespace PowAlertTelegramBot
             
             _weatherStorage = new MongoWeatherStorage(secrets.Mongo.ConnectionString, settings.Mongo.DataBaseName);
 
-            async Task<Message> UpdateHandler(ITelegramBotClient client, Update update, CancellationToken cancellationToken)
-            {
-                if (update.Type != UpdateType.Message || update.Message == null)
-                    return null;
-                Log.Info(
-                    $"Recived message with text [{update.Message.Text}] from [{update.Message.Chat.Id}:{update.Message.Chat.Username}]");
-                
-                var obtainedAt = DateTime.Now.Date.AddDays(0);
-                var forecasts = await _weatherStorage.GetForecasts(obtainedAt);
-                Log.Info($"At [{obtainedAt}]UTC we had [{forecasts.Count}] forecasts");
-
-                var powderDays = FindPowderDays(forecasts);
-                var message = string.Join("\r\n",
-                    powderDays.Select((pd) =>
-                        $"For [{pd.locationName}] found PowderDay at [{pd.powderDay.date}] with [{pd.powderDay.snow}] cm of snow"));
-                
-                return await client.SendTextMessageAsync(update.Message.Chat.Id, message,
-                    cancellationToken: cancellationToken);
-            }
-            
-            Task ErrorHandler(ITelegramBotClient telegramBotClient, Exception exception,
-                CancellationToken cancellationToken)
-            {
-                Log.Error(exception);
-                return Task.CompletedTask;
-            }
-            
             var receiverOptions = new ReceiverOptions { AllowedUpdates = new[] { UpdateType.Message } };
             bot.StartReceiving(UpdateHandler, ErrorHandler, receiverOptions);
             
@@ -64,20 +39,73 @@ namespace PowAlertTelegramBot
             Thread.Sleep(Timeout.Infinite);
         }
 
-        private static (string locationName, (DateTime date, double? snow) powderDay)[] FindPowderDays(IEnumerable<Forecast> forecasts)
+        private static Task ErrorHandler(ITelegramBotClient telegramBotClient, Exception exception, CancellationToken cancellationToken)
+        {
+            Log.Error(exception);
+            return Task.CompletedTask;
+        }
+
+        private static async Task<Message> UpdateHandler(ITelegramBotClient client, Update update, CancellationToken cancellationToken)
+        {
+            if (update.Type != UpdateType.Message || update.Message == null)
+            {
+                Log.Info($"Recived update with type [{update.Type}]");
+                return null;
+            }
+
+            var messageText = update.Message.Text;
+            Log.Info($"Recived message with text [{messageText}] from [{update.Message.Chat.Id}:{update.Message.Chat.Username}]");
+
+            var response = messageText switch
+            {
+                "/locations" => await GetLocations(),
+                _ => await GetPowderDaysMessage()
+            };
+
+            //Characters '_', '*', '[', ']', '(', ')', '~', '`', '>', '#', '+', '-', '=', '|', '{', '}', '.', '!' are reserved and must be escaped with the preceding '\'
+            response = response.Replace(".", "\\.")
+                .Replace("#", "\\#")
+                .Replace("-", "\\-")
+                .Replace("=", "\\=");//todo
+            return await client.SendTextMessageAsync(update.Message.Chat.Id, response,  ParseMode.MarkdownV2, cancellationToken: cancellationToken);
+        }
+
+        private static async Task<string> GetLocations()
+        {
+            var locations = await _weatherStorage.GetLocations();
+            var message = string.Join("\r\n",
+                locations
+                    .OrderBy(location => location.Name)
+                    .Select(GetLocationNameWithLink));
+            return message;
+        }
+
+        private static string GetLocationNameWithLink(Location location)
+        {
+            return $"🏔[{location.Name}](https://opentopomap.org/#map=14/{location.Latitude.ToString(CultureInfo.InvariantCulture)}/{location.Longitude.ToString(CultureInfo.InvariantCulture)})";
+        }
+
+        private static async Task<string> GetPowderDaysMessage()
+        {
+            var obtainedAt = DateTime.Now.Date.AddDays(0);
+            var forecasts = await _weatherStorage.GetForecasts(obtainedAt);
+            Log.Info($"At [{obtainedAt}] we had [{forecasts.Count}] forecasts");
+
+            var powderDays = FindPowderDays(forecasts);
+            var message = string.Join("\r\n",
+                powderDays
+                    .Select(pd => $"`[{pd.powderDay.date:d}]` подсыплет `[{pd.powderDay.snow}]` см в {GetLocationNameWithLink(pd.location)}"));
+            return message;
+        }
+
+        private static IEnumerable<(Location location, (DateTime date, double? snow) powderDay)> FindPowderDays(IEnumerable<Forecast> forecasts)
         {
             return forecasts
-                .Select(forecast =>
-                    (locationName: forecast.Location.Name,
-                        powderDays: forecast.Periods
-                            .Where(period => period.SnowCM >= DesiredSnowCm)
-                            .Select(period => (date: period.Date, snow: period.SnowCM))
-                            .OrderBy(powderDay => powderDay.date)
-                            .ToArray()
-                    ))
-                .SelectMany(powderDaysForLocation => powderDaysForLocation.powderDays.Select(powderDay =>
-                    (locationName: powderDaysForLocation.locationName, powderDay: powderDay)))
-                .ToArray();
+                .SelectMany(forecast => forecast.Periods.Select(period => (forecast.Location, period)))
+                .Where(locationWithPeriod => locationWithPeriod.period.SnowCM >= DesiredSnowCm)
+                .OrderBy(locationWithPeriod => locationWithPeriod.period.Date)
+                .Select(locationWithPeriod => (locationWithPeriod.Location,
+                    (locationWithPeriod.period.Date, locationWithPeriod.period.SnowCM)));
         }
     }
 }

@@ -36,7 +36,7 @@ namespace PowFinder
                     var obtainedAt = DateTime.Now.Date.AddDays(0);
                     var forecasts = await WeatherStorage.GetForecasts(obtainedAt);
 
-                    Log.Info($"At [{obtainedAt}]UTC we had [{forecasts.Count}] forecasts");
+                    Log.Info($"At [{obtainedAt}] we had [{forecasts.Count}] forecasts");
 
                     var powderDayInfos = forecasts
                         .Select(forecast =>
