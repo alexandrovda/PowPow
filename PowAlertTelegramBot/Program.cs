@@ -59,7 +59,8 @@ namespace PowAlertTelegramBot
             var response = messageText switch
             {
                 "/locations" => await GetLocations(),
-                _ => await GetPowderDaysMessage()
+                "/forecast" => await GetPowderDaysMessage(),
+                _ => "Используй /locations или /forecast"
             };
 
             //Characters '_', '*', '[', ']', '(', ')', '~', '`', '>', '#', '+', '-', '=', '|', '{', '}', '.', '!' are reserved and must be escaped with the preceding '\'
