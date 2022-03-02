@@ -15,7 +15,8 @@ namespace IntegrationTests
         [OneTimeSetUp]
         public void Setup()
         {
-            _secrets = SettingsProvider.GetSecrets();
+            var settingsProvider = new SettingsProvider("settings.json", "secrets.json");
+            _secrets = settingsProvider.GetSecrets();
         }
 
         [Test]

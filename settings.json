@@ -1,5 +1,8 @@
 {
   "mongo": {
     "dataBaseName": "powpow"
+  },
+  "snow": {
+    "desiredSnowCm": 7
   }
 }

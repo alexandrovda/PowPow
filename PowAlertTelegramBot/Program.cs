@@ -8,6 +8,7 @@ using Domain.Domain;
 using Domain.Storage;
 using Infrastructure;
 using log4net;
+using PowAlertTelegramBot.Services;
 using Telegram.Bot;
 using Telegram.Bot.Extensions.Polling;
 using Telegram.Bot.Types;
@@ -20,18 +21,19 @@ namespace PowAlertTelegramBot
     {
         private static readonly ILog Log = LogManager.GetLogger("PowAlertTelegramBot");
         private static MongoWeatherStorage _weatherStorage;
-        private const double DesiredSnowCm = 5.0;
-
+        private static IPowderDayMessageProvider _powderDayMessageProvider;
+        
         static void Main(string[] args)
         {
             Log.Info("Starting Telegram bot!");
 
-            var secrets = SettingsProvider.GetSecrets();
-            var settings = SettingsProvider.GetSettings();
+            var settingsProvider = new SettingsProvider("settings.json", "secrets.json");
+            var settings = settingsProvider.GetSettings();
+            var secrets = settingsProvider.GetSecrets();
             var bot = new TelegramBotClient(secrets.Telegram.Token);
             
             _weatherStorage = new MongoWeatherStorage(secrets.Mongo.ConnectionString, settings.Mongo.DataBaseName);
-
+            
             var receiverOptions = new ReceiverOptions { AllowedUpdates = new[] { UpdateType.Message } };
             bot.StartReceiving(UpdateHandler, ErrorHandler, receiverOptions);
             
@@ -47,22 +49,22 @@ namespace PowAlertTelegramBot
 
         private static async Task<Message> UpdateHandler(ITelegramBotClient client, Update update, CancellationToken cancellationToken)
         {
-            string response = null;
+            string response;
             try
             {
                 if (update.Type != UpdateType.Message || update.Message == null)
                 {
-                    Log.Info($"Recived update with type [{update.Type}]");
+                    Log.Info($"Recieved update with type [{update.Type}]");
                     return null;
                 }
 
                 var messageText = update.Message.Text;
-                Log.Info($"Recived message with text [{messageText}] from [{update.Message.Chat.Id}:{update.Message.Chat.Username}]");
+                Log.Info($"Recieved message with text [{messageText}] from [{update.Message.Chat.Id}:{update.Message.Chat.Username}]");
 
                 response = messageText switch
                 {
                     "/locations" => await GetLocations(),
-                    "/forecast" => await GetPowderDaysMessage(),
+                    "/forecast" => await _powderDayMessageProvider.GetPowderDaysMessage(),
                     _ => "Используй /locations или /forecast"
                 };
 
@@ -100,32 +102,6 @@ namespace PowAlertTelegramBot
         private static string GetLocationNameWithLink(Location location)
         {
             return $"🏔[{location.Name}](https://opentopomap.org/#map=14/{location.Latitude.ToString(CultureInfo.InvariantCulture)}/{location.Longitude.ToString(CultureInfo.InvariantCulture)})";
-        }
-
-        private static async Task<string> GetPowderDaysMessage()
-        {
-            var obtainedAt = DateTime.Now.Date.AddDays(0);
-            var forecasts = await _weatherStorage.GetForecasts(obtainedAt);
-            Log.Info($"At [{obtainedAt}] we had [{forecasts.Count}] forecasts");
-            if (forecasts.Count == 0)
-            {
-                return "Сегодня прогноз еще не получили, попробуй позже..";
-            }
-            var powderDays = FindPowderDays(forecasts);
-            var message = string.Join("\r\n",
-                powderDays
-                    .Select(pd => $"`[{pd.powderDay.date:d}]` подсыплет `[{pd.powderDay.snow}]` см в {GetLocationNameWithLink(pd.location)}"));
-            return message;
-        }
-
-        private static IEnumerable<(Location location, (DateTime date, double? snow) powderDay)> FindPowderDays(IEnumerable<Forecast> forecasts)
-        {
-            return forecasts
-                .SelectMany(forecast => forecast.Periods.Select(period => (forecast.Location, period)))
-                .Where(locationWithPeriod => locationWithPeriod.period.SnowCM >= DesiredSnowCm)
-                .OrderBy(locationWithPeriod => locationWithPeriod.period.Date)
-                .Select(locationWithPeriod => (locationWithPeriod.Location,
-                    (locationWithPeriod.period.Date, locationWithPeriod.period.SnowCM)));
         }
     }
 }

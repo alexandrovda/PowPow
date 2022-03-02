@@ -21,8 +21,9 @@ namespace PowFinder
                 Log.Info("It's time to find some powder days!!!");
                 try
                 {
-                    var settings = SettingsProvider.GetSettings();
-                    var secrets = SettingsProvider.GetSecrets();
+                    var settingsProvider = new SettingsProvider("settings.json", "secrets.json");
+                    var settings = settingsProvider.GetSettings();
+                    var secrets = settingsProvider.GetSecrets();
                     WeatherStorage = new MongoWeatherStorage(secrets.Mongo.ConnectionString, settings.Mongo.DataBaseName); //todo to ISettings
 
                     //для каждого powderDay найти прогноз, полученный сегодня

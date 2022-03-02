@@ -12,6 +12,8 @@ namespace Domain.Storage
         Task DeleteLocation(Location location);
         
         Task<List<Forecast>> GetForecastsForLocation(Location location, DateTime? obtainedAt = null);
+
+        Task<List<Forecast>> GetForecasts(DateTime obtainedAt);
         Task AddForecast(Forecast forecast);
 
         PowderDay GetPowderDay(Location location, DateTime date);

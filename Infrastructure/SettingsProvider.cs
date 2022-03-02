@@ -4,16 +4,25 @@ using Newtonsoft.Json.Serialization;
 
 namespace Infrastructure;
 
-public static class SettingsProvider
+public class SettingsProvider
 {
-    public static Settings GetSettings()
+    private readonly string _settingsFileName;
+    private readonly string _secretsFileName;
+
+    public SettingsProvider(string settingsFileName, string secretsFileName)
     {
-        return DeserializeObject<Settings>("settings.json");
+        _settingsFileName = settingsFileName;
+        _secretsFileName = secretsFileName;
+    }
+
+    public Settings GetSettings()
+    {
+        return DeserializeObject<Settings>(_settingsFileName);
     }
     
-    public static Secrets GetSecrets()
+    public Secrets GetSecrets()
     {
-        return DeserializeObject<Secrets>("secrets.json");
+        return DeserializeObject<Secrets>(_secretsFileName);
     }
 
     private static T DeserializeObject<T>(string fileName)
