@@ -12,10 +12,10 @@ namespace PowAlertTelegramBot.Handlers
     class UpdateHandler
     {
         private readonly LocationDescriptionProvider _locationDescriptionProvider;
-        private readonly PowderDayMessageProvider _powderDayMessageProvider;
+        private readonly IPowderDayMessageProvider _powderDayMessageProvider;
         private readonly ILog _log;
 
-        public UpdateHandler(LocationDescriptionProvider locationDescriptionProvider, PowderDayMessageProvider powderDayMessageProvider, ILog log)
+        public UpdateHandler(LocationDescriptionProvider locationDescriptionProvider, IPowderDayMessageProvider powderDayMessageProvider, ILog log)
         {
             _locationDescriptionProvider = locationDescriptionProvider;
             _powderDayMessageProvider = powderDayMessageProvider;

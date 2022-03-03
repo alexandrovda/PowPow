@@ -6,6 +6,7 @@ using Domain.Domain;
 using Domain.Storage;
 using Infrastructure;
 using WeatherForecastFetcher.AerisWeather;
+using Location = Domain.Domain.Location;
 
 namespace WeatherForecastFetcher
 {
@@ -21,6 +22,7 @@ namespace WeatherForecastFetcher
 
             var weatherClient = new AerisWeatherClient(secrets.RapidApi.Host, secrets.RapidApi.ApiKey);
             var weatherStorage = new MongoWeatherStorage(secrets.Mongo.ConnectionString, settings.Mongo.DataBaseName);
+            var locationStorage = new MongoStorage<Location>(secrets.Mongo.ConnectionString, settings.Mongo.DataBaseName);
 
             while (true)
             {
@@ -29,7 +31,7 @@ namespace WeatherForecastFetcher
                 {
                     log.Info("Starting to get forecasts");
 
-                    var locations = await weatherStorage.GetLocations();
+                    var locations = await locationStorage.GetItems();
                     var forecastsGotToday = await weatherStorage.GetForecasts(DateTime.Now.Date);
                     var locationsToGetForecastToday = locations
                         .Where(location => forecastsGotToday

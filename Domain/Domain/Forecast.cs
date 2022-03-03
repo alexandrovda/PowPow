@@ -4,19 +4,21 @@ using Domain.Storage;
 
 namespace Domain.Domain
 {
-    public class Forecast : MongoStored
+    public class Forecast : IMongoStored
     {
         public DateTime ObtainedAt { get; set; }
         public List<OnePeriodForecast>  Periods { get; set; }
         public string Interval { get; set; }
         public Location Location { get; set; }
+        public string Id { get; set; }
     }
     
-    public class PowderDay : MongoStored
+    public class PowderDay : IMongoStored
     {
         public DateTime Date { get; set; }
         public List<PowderDayForecast>  Periods { get; set; }
         public Location Location { get; set; }
+        public string Id { get; set; }
     }
     
     public class PowderDayForecast 

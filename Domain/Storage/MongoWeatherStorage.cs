@@ -21,23 +21,6 @@ namespace Domain.Storage
             _database = _mongoClient.GetDatabase(_dataBaseName);
         }
 
-        public Task<List<Location>> GetLocations()
-        {
-            return _database.GetCollection<Location>("locations").Find(_ => true).ToListAsync();
-        }
-
-        public Task AddLocation(Location location)
-        {
-            location.Id = ObjectId.GenerateNewId().ToString();
-            return _database.GetCollection<Location>("locations").InsertOneAsync(location);
-        }
-
-        public Task DeleteLocation(Location location)
-        {
-            return _database.GetCollection<Location>("locations")
-                .DeleteOneAsync(dbLocation => dbLocation.Id == location.Id);
-        }
-        
         public Task<List<Forecast>> GetForecastsForLocation(Location location, DateTime? obtainedAt = null)
         {
             return _database.GetCollection<Forecast>("forecast")

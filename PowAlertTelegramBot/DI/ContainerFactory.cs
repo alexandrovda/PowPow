@@ -1,4 +1,5 @@
 using Autofac;
+using Domain.Domain;
 using Domain.Storage;
 using Infrastructure;
 using log4net;
@@ -7,7 +8,7 @@ using PowAlertTelegramBot.Services;
 
 namespace PowAlertTelegramBot.DI
 {
-    public class ContainerFactory
+    public static class ContainerFactory //todo unit test
     {
         private static readonly ILog Log = LogManager.GetLogger("PowAlertTelegramBot");
         public static IContainer ConfigureContainer()
@@ -24,7 +25,8 @@ namespace PowAlertTelegramBot.DI
             builder.RegisterInstance(Log);
 
             builder.RegisterInstance<IWeatherStorage>(new MongoWeatherStorage(secrets.Mongo.ConnectionString, settings.Mongo.DataBaseName));
-            builder.RegisterType<PowderDayMessageProvider>();
+            builder.RegisterInstance<MongoStorage<Location>>(new MongoStorage<Location>(secrets.Mongo.ConnectionString, settings.Mongo.DataBaseName));
+            builder.RegisterType<PowderDayMessageProvider>().As<IPowderDayMessageProvider>();
             builder.RegisterType<LocationDescriptionProvider>();
 
             builder.RegisterType<UpdateHandler>();

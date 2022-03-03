@@ -30,16 +30,16 @@ namespace IntegrationTests
         [Test]
         public async Task ShouldPerformLocationCreateReadDelete()
         {
-            var storage = new MongoWeatherStorage(_connectionString, _dataBase);
+            var storage = new MongoStorage<Location>(_connectionString, _dataBase);
             var name = Guid.NewGuid().ToString();
-            await storage.AddLocation(new Location { Latitude = 1.2, Longitude = 2.1, Name = name });
+            await storage.AddItem(new Location { Latitude = 1.2, Longitude = 2.1, Name = name });
 
-            var locations = await storage.GetLocations();
+            var locations = await storage.GetItems();
             locations.Where(location => location.Name == name).Should().HaveCount(1);
             locations.Where(location => location.Id == null).Should().BeEmpty();
 
-            await storage.DeleteLocation(locations[0]);
-            locations = await storage.GetLocations();
+            await storage.DeleteItem(locations[0]);
+            locations = await storage.GetItems();
             locations.Any(location => location.Name == name).Should().BeFalse();
         }
 
