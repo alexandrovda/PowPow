@@ -32,4 +32,4 @@ _ReSharper*/
 packages/
 .idea/
 
-secrets.json
+secrets*.json

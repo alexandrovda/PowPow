@@ -1,0 +1,66 @@
+﻿using System;
+using System.Threading;
+using System.Threading.Tasks;
+using log4net;
+using PowAlertTelegramBot.Services;
+using Telegram.Bot;
+using Telegram.Bot.Types;
+using Telegram.Bot.Types.Enums;
+
+namespace PowAlertTelegramBot.Handlers
+{
+    class UpdateHandler
+    {
+        private readonly LocationDescriptionProvider _locationDescriptionProvider;
+        private readonly PowderDayMessageProvider _powderDayMessageProvider;
+        private readonly ILog _log;
+
+        public UpdateHandler(LocationDescriptionProvider locationDescriptionProvider, PowderDayMessageProvider powderDayMessageProvider, ILog log)
+        {
+            _locationDescriptionProvider = locationDescriptionProvider;
+            _powderDayMessageProvider = powderDayMessageProvider;
+            _log = log;
+        }
+
+        public async Task<Message> HandleUpdate(ITelegramBotClient client, Update update, CancellationToken cancellationToken)
+        {
+            string response;
+            try
+            {
+                if (update.Type != UpdateType.Message || update.Message == null)
+                {
+                    _log.Info($"Recieved update with type [{update.Type}]");
+                    return null;
+                }
+
+                var messageText = update.Message.Text;
+                _log.Info($"Recieved message with text [{messageText}] from [{update.Message.Chat.Id}:{update.Message.Chat.Username}]");
+
+                response = messageText switch
+                {
+                    "/locations" => await _locationDescriptionProvider.GetLocations(),
+                    "/forecast" => await _powderDayMessageProvider.GetPowderDaysMessage(),
+                    _ => "Используй /locations или /forecast"
+                };
+
+                //Characters '_', '*', '[', ']', '(', ')', '~', '`', '>', '#', '+', '-', '=', '|', '{', '}', '.', '!' are reserved and must be escaped with the preceding '\'
+                if (string.IsNullOrEmpty(response))
+                {
+                    response = "Пока снега не обещают, но вы держитесь..";
+                }
+            }
+            catch (Exception e)
+            {
+                _log.Error(e);
+                response = "Произошла внутренняя ошибка. Будем разбираться =\\)"; //todo send message to tg
+            }
+            response = response.Replace(".", "\\.")
+                .Replace("#", "\\#")
+                .Replace("-", "\\-")
+                //.Replace("(", "\\(")
+                //.Replace(")", "\\)")
+                .Replace("=", "\\=");//todo
+            return await client.SendTextMessageAsync(update.Message.Chat.Id, response,  ParseMode.MarkdownV2, cancellationToken: cancellationToken);
+        }
+    }
+}

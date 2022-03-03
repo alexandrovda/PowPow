@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Domain.Domain;
 using Domain.Storage;
+using Infrastructure;
 using log4net;
 
 namespace PowAlertTelegramBot.Services
@@ -15,13 +16,16 @@ namespace PowAlertTelegramBot.Services
     class PowderDayMessageProvider : IPowderDayMessageProvider
     {
         private readonly IWeatherStorage _weatherStorage;
+        private readonly LocationDescriptionProvider _locationDescriptionProvider;
         private readonly ILog _log;
-        private static double DesiredSnowCm;
+        private static int DesiredSnowCm;
 
-        public PowderDayMessageProvider(IWeatherStorage weatherStorage, ILog log)
+        public PowderDayMessageProvider(IWeatherStorage weatherStorage, LocationDescriptionProvider locationDescriptionProvider, Settings settings, ILog log)
         {
             _weatherStorage = weatherStorage;
+            _locationDescriptionProvider = locationDescriptionProvider;
             _log = log;
+            DesiredSnowCm = settings.Snow.DesiredSnowCm;
         }
 
         public async Task<string> GetPowderDaysMessage()
@@ -35,7 +39,12 @@ namespace PowAlertTelegramBot.Services
             }
             var powderDays = FindPowderDays(forecasts);
             var message = string.Join("\r\n",
-                powderDays.Select(pd => $"{pd.powderDay.date:yy-MMM-dd ddd} подсыплет {pd.powderDay.snow:00} см в {pd.location}"));
+                powderDays.Select(pd =>
+                {
+                    var location = _locationDescriptionProvider.GetLocationNameWithLink(pd.location);
+                    return
+                        $"{pd.powderDay.date:yy-MMM-dd ddd} подсыплет {pd.powderDay.snow:00} см в {location}";
+                }));
             return message;
         }
 
