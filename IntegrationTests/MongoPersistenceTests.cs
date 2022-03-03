@@ -20,8 +20,9 @@ namespace IntegrationTests
         [OneTimeSetUp]
         public void Setup()
         {
-            var settings = SettingsProvider.GetSettings();
-            var secrets = SettingsProvider.GetSecrets();
+            var settingsProvider = new SettingsProvider("settings.json", "secrets.json");
+            var settings = settingsProvider.GetSettings();
+            var secrets = settingsProvider.GetSecrets();
             _connectionString = secrets.Mongo.ConnectionString;
             _dataBase = settings.Mongo.DataBaseName;
         }

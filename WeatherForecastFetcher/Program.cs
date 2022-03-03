@@ -15,8 +15,9 @@ namespace WeatherForecastFetcher
 
         static async Task Main(string[] args)
         {
-            var secrets = SettingsProvider.GetSecrets();
-            var settings = SettingsProvider.GetSettings();
+            var settingsProvider = new SettingsProvider("settings.json", "secrets.json");
+            var settings = settingsProvider.GetSettings();
+            var secrets = settingsProvider.GetSecrets();
 
             var weatherClient = new AerisWeatherClient(secrets.RapidApi.Host, secrets.RapidApi.ApiKey);
             var weatherStorage = new MongoWeatherStorage(secrets.Mongo.ConnectionString, settings.Mongo.DataBaseName);
