@@ -1,8 +1,7 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
-using Domain.Domain;
 using Domain.Storage;
 using Infrastructure;
 using log4net;
@@ -37,25 +36,23 @@ namespace PowAlertTelegramBot.Services
             {
                 return "Сегодня прогноз еще не получили, попробуй позже..";
             }
-            var powderDays = FindPowderDays(forecasts);
-            var message = string.Join("\r\n",
-                powderDays.Select(pd =>
-                {
-                    var location = _locationDescriptionProvider.GetLocationNameWithLink(pd.location);
-                    return
-                        $"{pd.powderDay.date:yy-MMM-dd ddd} подсыплет {pd.powderDay.snow:00} см в {location}";
-                }));
-            return message;
-        }
 
-        private static IEnumerable<(Location location, (DateTime date, double? snow) powderDay)> FindPowderDays(IEnumerable<Forecast> forecasts)
-        {
-            return forecasts
-                .SelectMany(forecast => forecast.Periods.Select(period => (forecast.Location, period)))
-                .Where(locationWithPeriod => locationWithPeriod.period.SnowCM >= DesiredSnowCm)
-                .OrderBy(locationWithPeriod => locationWithPeriod.period.Date)
-                .Select(locationWithPeriod => (locationWithPeriod.Location,
-                    (locationWithPeriod.period.Date, locationWithPeriod.period.SnowCM)));
+            var stringBuilder = new StringBuilder();
+            foreach (var forecast in forecasts)
+            {
+                var powderDays = forecast.Periods.Where(period => period.SnowCM >= DesiredSnowCm).ToArray();
+                if(powderDays.Length == 0)
+                    continue;
+                stringBuilder.AppendLine(_locationDescriptionProvider.GetLocationNameWithLink(forecast.Location));
+                foreach (var powderDay in powderDays)
+                {
+                    stringBuilder.AppendLine($"{powderDay.Date:yy-MMM-dd [ddd]} ❄️ подсыплет ❄️ {powderDay.SnowCM:00} см"); //todo snow higher then 1m
+                }
+
+                stringBuilder.AppendLine("~-----------------------------------------------------------~");
+            }
+            
+            return stringBuilder.ToString();
         }
     }
 }

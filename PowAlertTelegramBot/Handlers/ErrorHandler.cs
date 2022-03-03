@@ -18,7 +18,7 @@ namespace PowAlertTelegramBot.Handlers
         public Task HandleError(ITelegramBotClient telegramBotClient, Exception exception, CancellationToken cancellationToken)
         {
             _log.Error(exception);
-            return Task.CompletedTask;
+            return Task.CompletedTask; //todo send message to user
         }
     }
 }

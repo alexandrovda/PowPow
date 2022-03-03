@@ -52,7 +52,8 @@ namespace PowAlertTelegramBot.Handlers
             catch (Exception e)
             {
                 _log.Error(e);
-                response = "Произошла внутренняя ошибка. Будем разбираться =\\)"; //todo send message to tg
+                response = "Произошла внутренняя ошибка. Будем разбираться =\\)"; //todo send message to tg chat with errors to debug
+                //special symbols
             }
             response = response.Replace(".", "\\.")
                 .Replace("#", "\\#")
