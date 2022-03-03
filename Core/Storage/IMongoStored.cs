@@ -1,7 +1,7 @@
-using Domain.Domain;
+using Core.Domain;
 using MongoDB.Bson.Serialization.Attributes;
 
-namespace Domain.Storage
+namespace Core.Storage
 {
     public interface IMongoStored
     {

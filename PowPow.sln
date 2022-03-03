@@ -10,7 +10,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IntegrationTests", "Integra
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PowFinder", "PowFinder\PowFinder.csproj", "{F705C05C-2FAF-456F-92F9-4C049CB24650}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Domain", "Domain\Domain.csproj", "{6B6D74A1-B403-4D2B-B7C2-FAEA8AB38B77}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Core", "Core\Core.csproj", "{6B6D74A1-B403-4D2B-B7C2-FAEA8AB38B77}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PowAlertTelegramBot", "PowAlertTelegramBot\PowAlertTelegramBot.csproj", "{169A6ECB-1191-4BDA-A73A-10EF196BA8AD}"
 EndProject

@@ -1,6 +1,6 @@
 using Autofac;
-using Domain.Domain;
-using Domain.Storage;
+using Core.Domain;
+using Core.Storage;
 using Infrastructure;
 using log4net;
 using PowAlertTelegramBot.Handlers;
@@ -25,9 +25,11 @@ namespace PowAlertTelegramBot.DI
             builder.RegisterInstance(Log);
 
             builder.RegisterInstance<IWeatherStorage>(new MongoWeatherStorage(secrets.Mongo.ConnectionString, settings.Mongo.DataBaseName));
-            builder.RegisterInstance<MongoStorage<Location>>(new MongoStorage<Location>(secrets.Mongo.ConnectionString, settings.Mongo.DataBaseName));
+            builder.RegisterInstance(new MongoStorage<Location>(secrets.Mongo.ConnectionString, settings.Mongo.DataBaseName));
+            builder.RegisterInstance(new MongoStorage<User>(secrets.Mongo.ConnectionString, settings.Mongo.DataBaseName));
             builder.RegisterType<PowderDayMessageProvider>().As<IPowderDayMessageProvider>();
             builder.RegisterType<LocationDescriptionProvider>();
+            builder.RegisterType<UserManager>();
 
             builder.RegisterType<UpdateHandler>();
             builder.RegisterType<ErrorHandler>();

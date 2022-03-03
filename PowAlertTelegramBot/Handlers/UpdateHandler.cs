@@ -14,12 +14,14 @@ namespace PowAlertTelegramBot.Handlers
         private readonly LocationDescriptionProvider _locationDescriptionProvider;
         private readonly IPowderDayMessageProvider _powderDayMessageProvider;
         private readonly ILog _log;
+        private UserManager _userManager;
 
-        public UpdateHandler(LocationDescriptionProvider locationDescriptionProvider, IPowderDayMessageProvider powderDayMessageProvider, ILog log)
+        public UpdateHandler(LocationDescriptionProvider locationDescriptionProvider, IPowderDayMessageProvider powderDayMessageProvider, ILog log, UserManager userManager)
         {
             _locationDescriptionProvider = locationDescriptionProvider;
             _powderDayMessageProvider = powderDayMessageProvider;
             _log = log;
+            _userManager = userManager;
         }
 
         public async Task<Message> HandleUpdate(ITelegramBotClient client, Update update, CancellationToken cancellationToken)
@@ -40,7 +42,10 @@ namespace PowAlertTelegramBot.Handlers
                 {
                     "/locations" => await _locationDescriptionProvider.GetLocations(),
                     "/forecast" => await _powderDayMessageProvider.GetPowderDaysMessage(),
-                    _ => "Используй /locations или /forecast"
+                    "/subscribe" => await _userManager.SetUserSubscription(update.Message.Chat, true),
+                    "/unsubscribe" => await _userManager.SetUserSubscription(update.Message.Chat, false),
+                    "/help" => "Поддерживаемые команды: /locations, /forecast, /subscribe, /unsubscribe",
+                    _ => "Неизвестная команда. Используй /help, чтобы ознакомиться с командами."
                 };
 
                 //Characters '_', '*', '[', ']', '(', ')', '~', '`', '>', '#', '+', '-', '=', '|', '{', '}', '.', '!' are reserved and must be escaped with the preceding '\'

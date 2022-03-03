@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 using Newtonsoft.Json.Serialization;
-using Domain.Domain;
+using Core.Domain;
 
 namespace WeatherForecastFetcher.AerisWeather
 {
@@ -20,7 +20,7 @@ namespace WeatherForecastFetcher.AerisWeather
             this.rapidApiApiKey = rapidApiApiKey;
         }
 
-        public async Task<Response<LocationForecast>> GetForecast(Domain.Domain.Location location)
+        public async Task<Response<LocationForecast>> GetForecast(Core.Domain.Location location)
         {
             var client = new HttpClient();
             var periodsToGet = 14;

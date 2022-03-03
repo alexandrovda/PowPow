@@ -1,8 +1,8 @@
 ﻿using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
-using Domain.Domain;
-using Domain.Storage;
+using Core.Domain;
+using Core.Storage;
 using log4net;
 
 namespace PowAlertTelegramBot.Services
@@ -20,7 +20,7 @@ namespace PowAlertTelegramBot.Services
         
         public  async Task<string> GetLocations()
         {
-            var locations = await _locationStorage.GetItems();
+            var locations = await _locationStorage.GetAllItems();
             var message = string.Join("\r\n",
                 locations
                     .OrderBy(location => location.Name)

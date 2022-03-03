@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Domain.Domain;
+using Core.Domain;
 
-namespace Domain.Storage
+namespace Core.Storage
 {
     public interface IWeatherStorage
     {

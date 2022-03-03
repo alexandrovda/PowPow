@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using Domain.Storage;
+using Core.Storage;
 
-namespace Domain.Domain
+namespace Core.Domain
 {
     public class Forecast : IMongoStored
     {
@@ -13,6 +13,7 @@ namespace Domain.Domain
         public string Id { get; set; }
     }
     
+    [CollectionName("powderdays")]
     public class PowderDay : IMongoStored
     {
         public DateTime Date { get; set; }

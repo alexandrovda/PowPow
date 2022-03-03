@@ -1,11 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq.Expressions;
 using System.Threading.Tasks;
-using Domain.Domain;
+using Core.Domain;
 using MongoDB.Bson;
 using MongoDB.Driver;
 
-namespace Domain.Storage
+namespace Core.Storage
 {
     public class MongoStorage<T>
     where T : IMongoStored
@@ -23,9 +24,14 @@ namespace Domain.Storage
             _database = _mongoClient.GetDatabase(_dataBaseName);;
         }
 
-        public Task<List<T>> GetItems()
+        public Task<List<T>> GetAllItems()
         {
             return _database.GetCollection<T>(_collectionName).Find(_ => true).ToListAsync();
+        }
+        
+        public Task<List<T>> GetItems(Expression<Func<T, bool>> filter)
+        {
+            return _database.GetCollection<T>(_collectionName).Find(filter).ToListAsync();
         }
 
         public Task AddItem(T item)
@@ -34,6 +40,16 @@ namespace Domain.Storage
             return _database.GetCollection<T>(_collectionName).InsertOneAsync(item);
         }
 
+        public Task UpdateItem(T item)
+        {
+            if (item.Id == null)
+            {
+                throw new InvalidOperationException("Updating item with null Id");
+            }
+
+            return _database.GetCollection<T>(_collectionName).ReplaceOneAsync(dbItem => dbItem.Id == item.Id, item);
+        }
+        
         public Task DeleteItem(T item)
         {
             return _database.GetCollection<T>(_collectionName)

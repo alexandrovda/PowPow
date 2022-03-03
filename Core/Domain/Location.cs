@@ -1,6 +1,6 @@
-using Domain.Storage;
+using Core.Storage;
 
-namespace Domain.Domain
+namespace Core.Domain
 {
     [CollectionName("locations")]
     public class Location : IMongoStored

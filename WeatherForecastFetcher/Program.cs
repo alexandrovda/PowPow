@@ -2,11 +2,11 @@
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Domain.Domain;
-using Domain.Storage;
+using Core.Domain;
+using Core.Storage;
 using Infrastructure;
 using WeatherForecastFetcher.AerisWeather;
-using Location = Domain.Domain.Location;
+using Location = Core.Domain.Location;
 
 namespace WeatherForecastFetcher
 {
@@ -31,7 +31,7 @@ namespace WeatherForecastFetcher
                 {
                     log.Info("Starting to get forecasts");
 
-                    var locations = await locationStorage.GetItems();
+                    var locations = await locationStorage.GetAllItems();
                     var forecastsGotToday = await weatherStorage.GetForecasts(DateTime.Now.Date);
                     var locationsToGetForecastToday = locations
                         .Where(location => forecastsGotToday

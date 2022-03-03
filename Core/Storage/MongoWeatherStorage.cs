@@ -2,11 +2,11 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Domain.Domain;
+using Core.Domain;
 using MongoDB.Bson;
 using MongoDB.Driver;
 
-namespace Domain.Storage
+namespace Core.Storage
 {
     public class MongoWeatherStorage : IWeatherStorage
     {

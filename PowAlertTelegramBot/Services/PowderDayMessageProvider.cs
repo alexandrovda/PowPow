@@ -2,7 +2,7 @@
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Domain.Storage;
+using Core.Storage;
 using Infrastructure;
 using log4net;
 
