@@ -54,7 +54,7 @@ namespace PowAlertTelegramBot.Services
             
             var message = stringBuilder.ToString();
             if (string.IsNullOrEmpty(message))
-                message = "Пока снега не обещают, но вы держитесь\\.\\.";
+                message = "Пока снега не обещают, но вы держитесь..";
             return message;
         }
     }
