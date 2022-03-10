@@ -52,7 +52,10 @@ namespace PowAlertTelegramBot.Services
                 stringBuilder.AppendLine("~-----------------------------------------------------------~");
             }
             
-            return stringBuilder.ToString();
+            var message = stringBuilder.ToString();
+            if (string.IsNullOrEmpty(message))
+                message = "Пока снега не обещают, но вы держитесь\\.\\.";
+            return message;
         }
     }
 }

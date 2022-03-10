@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Core.Storage;
@@ -18,9 +20,24 @@ namespace PowAlertTelegramBot.Services
             _log = log;
         }
 
+        public Task<List<User>> GetUsersToNotify()
+        {
+            return _userStorage.GetItems(user => user.Subscribed
+                                                 && (!user.NextPowderDayNotificationUTC.HasValue
+                                                     || user.NextPowderDayNotificationUTC.Value <= DateTime.UtcNow));
+        }
+
+        public Task UpdateUserNextPowderDayNotification(User user, DateTime dateUTC, int notificationHour)
+        {
+            user.NextPowderDayNotificationUTC = dateUTC.Date.AddDays(1).AddHours(notificationHour).AddHours(-user.TimeZone);
+            return _userStorage.UpdateItem(user);
+        }
+
         public async Task<string> SetUserSubscription(Chat chat, bool subscribe)
         {
-            const string successMessage = "Подписали на рассылку прогноза ❄️❄️❄️";
+            var successMessage = subscribe
+                ? "Подписали на рассылку прогноза ❄️❄️❄️"
+                : "Отписали от рассылки прогноза ❄️❄️❄";
             
             var users = await _userStorage.GetItems(user => user.TelegramId == chat.Id);
             var user = users.SingleOrDefault();
@@ -33,7 +50,8 @@ namespace PowAlertTelegramBot.Services
                     UserName = chat.Username,
                     FirstName = chat.FirstName,
                     LastName = chat.LastName,
-                    Subscribed = subscribe
+                    Subscribed = subscribe,
+                    TimeZone = 5 //todo ask user for timezone
                 });
             }
             else

@@ -5,6 +5,7 @@ using Infrastructure;
 using log4net;
 using PowAlertTelegramBot.Handlers;
 using PowAlertTelegramBot.Services;
+using Telegram.Bot;
 
 namespace PowAlertTelegramBot.DI
 {
@@ -24,6 +25,8 @@ namespace PowAlertTelegramBot.DI
 
             builder.RegisterInstance(Log);
 
+            builder.RegisterInstance(new TelegramBotClient(secrets.Telegram.Token)).As<ITelegramBotClient>();
+
             builder.RegisterInstance<IWeatherStorage>(new MongoWeatherStorage(secrets.Mongo.ConnectionString, settings.Mongo.DataBaseName));
             builder.RegisterInstance(new MongoStorage<Location>(secrets.Mongo.ConnectionString, settings.Mongo.DataBaseName));
             builder.RegisterInstance(new MongoStorage<User>(secrets.Mongo.ConnectionString, settings.Mongo.DataBaseName));
@@ -33,6 +36,8 @@ namespace PowAlertTelegramBot.DI
 
             builder.RegisterType<UpdateHandler>();
             builder.RegisterType<ErrorHandler>();
+            
+            builder.RegisterType<NotificationService>();
             
             return builder.Build();
         }

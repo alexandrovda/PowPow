@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Core.Domain;
 using log4net;
 using PowAlertTelegramBot.Services;
 using Telegram.Bot;
@@ -14,7 +15,7 @@ namespace PowAlertTelegramBot.Handlers
         private readonly LocationDescriptionProvider _locationDescriptionProvider;
         private readonly IPowderDayMessageProvider _powderDayMessageProvider;
         private readonly ILog _log;
-        private UserManager _userManager;
+        private readonly UserManager _userManager;
 
         public UpdateHandler(LocationDescriptionProvider locationDescriptionProvider, IPowderDayMessageProvider powderDayMessageProvider, ILog log, UserManager userManager)
         {
@@ -40,26 +41,26 @@ namespace PowAlertTelegramBot.Handlers
 
                 response = messageText switch
                 {
-                    "/locations" => await _locationDescriptionProvider.GetLocations(),
-                    "/forecast" => await _powderDayMessageProvider.GetPowderDaysMessage(),
-                    "/subscribe" => await _userManager.SetUserSubscription(update.Message.Chat, true),
-                    "/unsubscribe" => await _userManager.SetUserSubscription(update.Message.Chat, false),
-                    "/help" => "Поддерживаемые команды: /locations, /forecast, /subscribe, /unsubscribe",
+                    TelegramCommands.Locations => await _locationDescriptionProvider.GetLocations(),
+                    TelegramCommands.Forecast => await _powderDayMessageProvider.GetPowderDaysMessage(),
+                    TelegramCommands.Subscribe => await _userManager.SetUserSubscription(update.Message.Chat, true),
+                    TelegramCommands.Unsubscribe => await _userManager.SetUserSubscription(update.Message.Chat, false),
+                    TelegramCommands.Help => "Поддерживаемые команды: /locations, /forecast, /subscribe, /unsubscribe",
                     _ => "Неизвестная команда. Используй /help, чтобы ознакомиться с командами."
                 };
 
-                //Characters '_', '*', '[', ']', '(', ')', '~', '`', '>', '#', '+', '-', '=', '|', '{', '}', '.', '!' are reserved and must be escaped with the preceding '\'
                 if (string.IsNullOrEmpty(response))
                 {
-                    response = "Пока снега не обещают, но вы держитесь..";
+                    _log.Error("Hmmm, empty message");
                 }
             }
             catch (Exception e)
             {
                 _log.Error(e);
                 response = "Произошла внутренняя ошибка. Будем разбираться =\\)"; //todo send message to tg chat with errors to debug
-                //special symbols
+                //todo special symbols
             }
+            //Characters '_', '*', '[', ']', '(', ')', '~', '`', '>', '#', '+', '-', '=', '|', '{', '}', '.', '!' are reserved and must be escaped with the preceding '\'
             response = response.Replace(".", "\\.")
                 .Replace("#", "\\#")
                 .Replace("-", "\\-")

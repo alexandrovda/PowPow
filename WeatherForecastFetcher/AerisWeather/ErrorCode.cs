@@ -1,5 +1,3 @@
-using Newtonsoft.Json;
-
 namespace WeatherForecastFetcher.AerisWeather
 {
     public enum ErrorCode

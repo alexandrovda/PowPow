@@ -12,7 +12,9 @@ namespace Core.Domain
         public string LastName { get; set; }
 
         public bool Subscribed { get; set; }
-        public DateTime? LastPowderDayNotification { get; set; }
+        public DateTime? NextPowderDayNotificationUTC { get; set; }
+
+        public int TimeZone { get; set; }
         public string Id { get; set; }
     }
 
