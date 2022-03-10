@@ -4,8 +4,8 @@ WORKDIR /source
 
 # copy csproj and restore as distinct layers
 COPY *.sln .
-COPY Domain/*.csproj ./Domain/
-RUN dotnet restore ./Domain/Domain.csproj
+COPY Core/*.csproj ./Core/
+RUN dotnet restore ./Core/Core.csproj
 COPY Infrastructure/*.csproj ./Infrastructure/
 RUN dotnet restore ./Infrastructure/Infrastructure.csproj
 
