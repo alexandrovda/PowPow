@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Domain.Domain
+namespace Core.Domain
 {
     public class OnePeriodForecast
     {

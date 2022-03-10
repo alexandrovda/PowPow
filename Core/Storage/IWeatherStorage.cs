@@ -1,16 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Domain.Domain;
+using Core.Domain;
 
-namespace Domain.Storage
+namespace Core.Storage
 {
     public interface IWeatherStorage
     {
-        Task<List<Location>> GetLocations();
-        Task AddLocation(Location location);
-        Task DeleteLocation(Location location);
-        
         Task<List<Forecast>> GetForecastsForLocation(Location location, DateTime? obtainedAt = null);
 
         Task<List<Forecast>> GetForecasts(DateTime obtainedAt);

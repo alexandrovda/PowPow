@@ -2,12 +2,12 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Domain.Domain;
-using Domain.Storage;
+using Core.Domain;
+using Core.Storage;
 using FluentAssertions;
 using Infrastructure;
 using NUnit.Framework;
-using Location = Domain.Domain.Location;
+using Location = Core.Domain.Location;
 
 namespace IntegrationTests
 {
@@ -30,16 +30,16 @@ namespace IntegrationTests
         [Test]
         public async Task ShouldPerformLocationCreateReadDelete()
         {
-            var storage = new MongoWeatherStorage(_connectionString, _dataBase);
+            var storage = new MongoStorage<Location>(_connectionString, _dataBase);
             var name = Guid.NewGuid().ToString();
-            await storage.AddLocation(new Location { Latitude = 1.2, Longitude = 2.1, Name = name });
+            await storage.AddItem(new Location { Latitude = 1.2, Longitude = 2.1, Name = name });
 
-            var locations = await storage.GetLocations();
+            var locations = await storage.GetAllItems();
             locations.Where(location => location.Name == name).Should().HaveCount(1);
             locations.Where(location => location.Id == null).Should().BeEmpty();
 
-            await storage.DeleteLocation(locations[0]);
-            locations = await storage.GetLocations();
+            await storage.DeleteItem(locations[0]);
+            locations = await storage.GetAllItems();
             locations.Any(location => location.Name == name).Should().BeFalse();
         }
 
@@ -68,7 +68,7 @@ namespace IntegrationTests
         [Test]
         public async Task ShouldPerformPowderDayCreateReadUpdate()
         {
-            var storage = new MongoWeatherStorage(_connectionString, _dataBase);
+            var storage = new MongoStorage<PowderDay>(_connectionString, _dataBase);
             var location = new Location { Latitude = 1.2, Longitude = 2.1, Name = Guid.NewGuid().ToString() };
             var date = new DateTime(1, 1, 12);
             var powderDay = new PowderDay
@@ -78,16 +78,16 @@ namespace IntegrationTests
                 Periods = new List<PowderDayForecast>
                     { new PowderDayForecast { ObtainedAt = new DateTime(1, 1, 1), SnowCM = 1 } }
             };
-            await storage.AddPowderDay(powderDay);
-            var day = storage.GetPowderDay(location, date);
+            await storage.AddItem(powderDay);
+            var day = (await storage.GetItems(pd => pd.Location.Name == location.Name)).Single();
             day.Periods.Single().SnowCM.Should().Be(1);
 
             day.Periods.Add(new PowderDayForecast
             {
                 ObtainedAt = new DateTime(1, 1, 2), SnowCM = 2
             });
-            await storage.UpdatePowderDay(day);
-            var day2 = (await storage.GetAllPowderDaysAfter(date)).Single(pday => pday.Id == day.Id);
+            await storage.UpdateItem(day);
+            var day2 = (await storage.GetItems(pd => pd.Date >= date)).Single(pday => pday.Id == day.Id);
             day2.Periods.Count().Should().Be(2);
             day2.Periods[1].SnowCM.Should().Be(2);
         }

@@ -4,7 +4,7 @@ using FluentAssertions;
 using Infrastructure;
 using NUnit.Framework;
 using WeatherForecastFetcher.AerisWeather;
-using Location = Domain.Domain.Location;
+using Location = Core.Domain.Location;
 
 namespace IntegrationTests
 {

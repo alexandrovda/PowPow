@@ -1,13 +1,15 @@
 using Autofac;
-using Domain.Storage;
+using Core.Domain;
+using Core.Storage;
 using Infrastructure;
 using log4net;
 using PowAlertTelegramBot.Handlers;
 using PowAlertTelegramBot.Services;
+using Telegram.Bot;
 
 namespace PowAlertTelegramBot.DI
 {
-    public class ContainerFactory
+    public static class ContainerFactory //todo unit test
     {
         private static readonly ILog Log = LogManager.GetLogger("PowAlertTelegramBot");
         public static IContainer ConfigureContainer()
@@ -23,12 +25,19 @@ namespace PowAlertTelegramBot.DI
 
             builder.RegisterInstance(Log);
 
+            builder.RegisterInstance(new TelegramBotClient(secrets.Telegram.Token)).As<ITelegramBotClient>();
+
             builder.RegisterInstance<IWeatherStorage>(new MongoWeatherStorage(secrets.Mongo.ConnectionString, settings.Mongo.DataBaseName));
-            builder.RegisterType<PowderDayMessageProvider>();
+            builder.RegisterInstance(new MongoStorage<Location>(secrets.Mongo.ConnectionString, settings.Mongo.DataBaseName));
+            builder.RegisterInstance(new MongoStorage<User>(secrets.Mongo.ConnectionString, settings.Mongo.DataBaseName));
+            builder.RegisterType<PowderDayMessageProvider>().As<IPowderDayMessageProvider>();
             builder.RegisterType<LocationDescriptionProvider>();
+            builder.RegisterType<UserManager>();
 
             builder.RegisterType<UpdateHandler>();
             builder.RegisterType<ErrorHandler>();
+            
+            builder.RegisterType<NotificationService>();
             
             return builder.Build();
         }

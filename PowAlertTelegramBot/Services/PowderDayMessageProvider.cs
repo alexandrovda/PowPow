@@ -2,7 +2,7 @@
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Domain.Storage;
+using Core.Storage;
 using Infrastructure;
 using log4net;
 
@@ -52,7 +52,10 @@ namespace PowAlertTelegramBot.Services
                 stringBuilder.AppendLine("~-----------------------------------------------------------~");
             }
             
-            return stringBuilder.ToString();
+            var message = stringBuilder.ToString();
+            if (string.IsNullOrEmpty(message))
+                message = "Пока снега не обещают, но вы держитесь\\.\\.";
+            return message;
         }
     }
 }

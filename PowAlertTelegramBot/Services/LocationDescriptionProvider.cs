@@ -1,26 +1,26 @@
 ﻿using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
-using Domain.Domain;
-using Domain.Storage;
+using Core.Domain;
+using Core.Storage;
 using log4net;
 
 namespace PowAlertTelegramBot.Services
 {
     public class LocationDescriptionProvider
     {
-        private readonly IWeatherStorage _weatherStorage;
+        private readonly MongoStorage<Location> _locationStorage;
         private readonly ILog _log;
 
-        public LocationDescriptionProvider(IWeatherStorage weatherStorage, ILog log)
+        public LocationDescriptionProvider(MongoStorage<Location> locationStorage, ILog log)
         {
-            _weatherStorage = weatherStorage;
+            _locationStorage = locationStorage;
             _log = log;
         }
         
         public  async Task<string> GetLocations()
         {
-            var locations = await _weatherStorage.GetLocations();
+            var locations = await _locationStorage.GetAllItems();
             var message = string.Join("\r\n",
                 locations
                     .OrderBy(location => location.Name)
