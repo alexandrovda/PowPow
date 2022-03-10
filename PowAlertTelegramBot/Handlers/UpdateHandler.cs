@@ -46,12 +46,13 @@ namespace PowAlertTelegramBot.Handlers
                     TelegramCommands.Subscribe => await _userManager.SetUserSubscription(update.Message.Chat, true),
                     TelegramCommands.Unsubscribe => await _userManager.SetUserSubscription(update.Message.Chat, false),
                     TelegramCommands.Help => "Поддерживаемые команды: /locations, /forecast, /subscribe, /unsubscribe",
-                    _ => "Неизвестная команда. Используй /help, чтобы ознакомиться с командами."
+                    _ => ""//"Неизвестная команда. Используй /help, чтобы ознакомиться с командами."
                 };
 
                 if (string.IsNullOrEmpty(response))
                 {
-                    _log.Error("Hmmm, empty message");
+                    _log.Error("Hmmm, empty message to responde");
+                    return null;
                 }
             }
             catch (Exception e)

@@ -22,7 +22,6 @@ namespace PowAlertTelegramBot
             
             log.Info("Starting Telegram bot!");
 
-            var secrets = container.Resolve<Secrets>();
             var bot = container.Resolve<ITelegramBotClient>();
             var receiverOptions = new ReceiverOptions { AllowedUpdates = new[] { UpdateType.Message } };
             var updateHandler = container.Resolve<UpdateHandler>();
