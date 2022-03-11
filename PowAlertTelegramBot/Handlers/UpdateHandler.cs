@@ -1,16 +1,14 @@
 ﻿using System;
-using System.Threading;
 using System.Threading.Tasks;
 using Core.Domain;
 using log4net;
 using PowAlertTelegramBot.Services;
-using Telegram.Bot;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
 
 namespace PowAlertTelegramBot.Handlers
 {
-    class UpdateHandler
+    public class UpdateHandler
     {
         private readonly LocationDescriptionProvider _locationDescriptionProvider;
         private readonly IPowderDayMessageProvider _powderDayMessageProvider;
@@ -25,7 +23,7 @@ namespace PowAlertTelegramBot.Handlers
             _userManager = userManager;
         }
 
-        public async Task<Message> HandleUpdate(ITelegramBotClient client, Update update, CancellationToken cancellationToken)
+        public async Task<string> HandleUpdate(Update update)
         {
             string response;
             try
@@ -42,7 +40,7 @@ namespace PowAlertTelegramBot.Handlers
                 response = messageText switch
                 {
                     TelegramCommands.Locations => await _locationDescriptionProvider.GetLocations(),
-                    TelegramCommands.Forecast => await _powderDayMessageProvider.GetPowderDaysMessage(),//todo do not send notification if forecast was requested before
+                    TelegramCommands.Forecast => await _powderDayMessageProvider.GetPowderDaysMessage(1),//todo do not send notification if forecast was requested before
                     TelegramCommands.Subscribe => await _userManager.SetUserSubscription(update.Message.Chat, true),
                     TelegramCommands.Unsubscribe => await _userManager.SetUserSubscription(update.Message.Chat, false),
                     TelegramCommands.Help => "Поддерживаемые команды: /locations, /forecast, /subscribe, /unsubscribe",
@@ -61,14 +59,8 @@ namespace PowAlertTelegramBot.Handlers
                 response = "Произошла внутренняя ошибка. Будем разбираться =\\)"; //todo send message to tg chat with errors to debug
                 //todo special symbols
             }
-            //Characters '_', '*', '[', ']', '(', ')', '~', '`', '>', '#', '+', '-', '=', '|', '{', '}', '.', '!' are reserved and must be escaped with the preceding '\'
-            response = response.Replace(".", "\\.")
-                .Replace("#", "\\#")
-                .Replace("-", "\\-")
-                //.Replace("(", "\\(")
-                //.Replace(")", "\\)")
-                .Replace("=", "\\=");//todo
-            return await client.SendTextMessageAsync(update.Message.Chat.Id, response,  ParseMode.MarkdownV2, cancellationToken: cancellationToken);
+
+            return response;
         }
     }
 }

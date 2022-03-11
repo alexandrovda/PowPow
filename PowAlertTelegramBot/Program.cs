@@ -2,14 +2,9 @@
 using System.Threading;
 using System.Threading.Tasks;
 using Autofac;
-using Infrastructure;
 using log4net;
 using PowAlertTelegramBot.DI;
-using PowAlertTelegramBot.Handlers;
 using PowAlertTelegramBot.Services;
-using Telegram.Bot;
-using Telegram.Bot.Extensions.Polling;
-using Telegram.Bot.Types.Enums;
 
 namespace PowAlertTelegramBot
 {
@@ -20,19 +15,12 @@ namespace PowAlertTelegramBot
             var container = ContainerFactory.ConfigureContainer();
             var log = container.Resolve<ILog>();
             
-            log.Info("Starting Telegram bot!");
-
-            var bot = container.Resolve<ITelegramBotClient>();
-            var receiverOptions = new ReceiverOptions { AllowedUpdates = new[] { UpdateType.Message } };
-            var updateHandler = container.Resolve<UpdateHandler>();
-            var errorHandler = container.Resolve<ErrorHandler>();
-            
-            bot.StartReceiving(updateHandler.HandleUpdate, errorHandler.HandleError, receiverOptions);
+            var messageService = container.Resolve<MessageService>();
+            messageService.StartHandlingMessages();
 
             var notificationService = container.Resolve<NotificationService>();
             Task.Run(() => NotificationLoop(notificationService, log, CancellationToken.None));
             
-            log.Info("Bot is running!");
             Thread.Sleep(Timeout.Infinite);
         }
 
@@ -40,6 +28,7 @@ namespace PowAlertTelegramBot
         {
             while (true)
             {
+                log.Info("Notification loop iteration running");
                 try
                 {
                     await notificationService.NotifyUsers(cancellationToken);

@@ -3,10 +3,8 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Core.Domain;
+using Infrastructure;
 using log4net;
-using Telegram.Bot;
-using Telegram.Bot.Types;
-using Telegram.Bot.Types.Enums;
 
 namespace PowAlertTelegramBot.Services
 {
@@ -14,16 +12,18 @@ namespace PowAlertTelegramBot.Services
     {
         private const int NotificationHour = 10;
         private readonly UserManager _userManager;
-        private readonly ITelegramBotClient _botClient;
+        private readonly MessageService _messageService;
         private readonly IPowderDayMessageProvider _powderDayMessageProvider;
+        private readonly Settings _settings;
         private readonly ILog _log;
 
-        public NotificationService(UserManager userManager, ITelegramBotClient botClient, IPowderDayMessageProvider powderDayMessageProvider, ILog log)
+        public NotificationService(UserManager userManager, MessageService messageService, IPowderDayMessageProvider powderDayMessageProvider, ILog log, Settings settings)
         {
             _userManager = userManager;
-            _botClient = botClient;
+            _messageService = messageService;
             _powderDayMessageProvider = powderDayMessageProvider;
             _log = log;
+            _settings = settings;
         }
 
         public async Task NotifyUsers(CancellationToken cancellationToken)
@@ -33,17 +33,16 @@ namespace PowAlertTelegramBot.Services
             if(!usersToNotify.Any())
                 return;
 
-            var message = await _powderDayMessageProvider.GetPowderDaysMessage();
+            var message = await _powderDayMessageProvider.GetPowderDaysMessage(_settings.Snow.DesiredSnowCm);
             message += "\r\nОтписаться от рассылки: " + TelegramCommands.Unsubscribe; 
             foreach (var user in usersToNotify)
             {
-                await _botClient.SendTextMessageAsync(new ChatId(user.TelegramId), message, ParseMode.MarkdownV2,
-                    cancellationToken: cancellationToken);//todo chatId or userName
+                await _messageService.SendTextMessage(message, user.TelegramId, cancellationToken);//todo chatId or userName
 
                 await _userManager.UpdateUserNextPowderDayNotification(user, DateTime.UtcNow, NotificationHour);
                 
                 _log.Info($"User [{user.TelegramId}/({user.FirstName}_{user.LastName})] notified");
-                await Task.Delay(TimeSpan.FromSeconds(30), cancellationToken);
+                await Task.Delay(TimeSpan.FromSeconds(10), cancellationToken);
             }
         }
     }

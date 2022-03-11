@@ -6,7 +6,7 @@ using Telegram.Bot;
 
 namespace PowAlertTelegramBot.Handlers
 {
-    class ErrorHandler
+    public class ErrorHandler
     {
         private readonly ILog _log;
 

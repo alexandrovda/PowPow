@@ -10,24 +10,22 @@ namespace PowAlertTelegramBot.Services
 {
     public interface IPowderDayMessageProvider
     {
-        Task<string> GetPowderDaysMessage();
+        Task<string> GetPowderDaysMessage(double? DesiredSnowCm);
     }
     class PowderDayMessageProvider : IPowderDayMessageProvider
     {
         private readonly IWeatherStorage _weatherStorage;
         private readonly LocationDescriptionProvider _locationDescriptionProvider;
         private readonly ILog _log;
-        private static int DesiredSnowCm;
 
         public PowderDayMessageProvider(IWeatherStorage weatherStorage, LocationDescriptionProvider locationDescriptionProvider, Settings settings, ILog log)
         {
             _weatherStorage = weatherStorage;
             _locationDescriptionProvider = locationDescriptionProvider;
             _log = log;
-            DesiredSnowCm = settings.Snow.DesiredSnowCm;
         }
 
-        public async Task<string> GetPowderDaysMessage()
+        public async Task<string> GetPowderDaysMessage(double? DesiredSnowCm)
         {
             var obtainedAt = DateTime.Now.Date.AddDays(0);
             var forecasts = await _weatherStorage.GetForecasts(obtainedAt); 
