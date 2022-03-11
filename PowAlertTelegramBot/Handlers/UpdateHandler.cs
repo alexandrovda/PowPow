@@ -1,5 +1,4 @@
-﻿using System;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 using Core.Domain;
 using log4net;
 using PowAlertTelegramBot.Services;
@@ -26,39 +25,25 @@ namespace PowAlertTelegramBot.Handlers
         public async Task<string> HandleUpdate(Update update)
         {
             string response;
-            try
+            if (update.Type != UpdateType.Message || update.Message == null)
             {
-                if (update.Type != UpdateType.Message || update.Message == null)
-                {
-                    _log.Info($"Recieved update with type [{update.Type}]");
-                    return null;
-                }
-
-                var messageText = update.Message.Text;
-                _log.Info($"Recieved message with text [{messageText}] from [{update.Message.Chat.Id}:{update.Message.Chat.Username}]");
-
-                response = messageText switch
-                {
-                    TelegramCommands.Locations => await _locationDescriptionProvider.GetLocations(),
-                    TelegramCommands.Forecast => await _powderDayMessageProvider.GetPowderDaysMessage(1),//todo do not send notification if forecast was requested before
-                    TelegramCommands.Subscribe => await _userManager.SetUserSubscription(update.Message.Chat, true),
-                    TelegramCommands.Unsubscribe => await _userManager.SetUserSubscription(update.Message.Chat, false),
-                    TelegramCommands.Help => "Поддерживаемые команды: /locations, /forecast, /subscribe, /unsubscribe",
-                    _ => ""//"Неизвестная команда. Используй /help, чтобы ознакомиться с командами."
-                };
-
-                if (string.IsNullOrEmpty(response))
-                {
-                    _log.Error("Hmmm, empty message to responde");
-                    return null;
-                }
+                _log.Info($"Recieved update with type [{update.Type}]");
+                return null;
             }
-            catch (Exception e)
+
+            var messageText = update.Message.Text;
+            _log.Info(
+                $"Recieved message with text [{messageText}] from [{update.Message.Chat.Id}:{update.Message.Chat.Username}]");
+
+            response = messageText switch
             {
-                _log.Error(e);
-                response = "Произошла внутренняя ошибка. Будем разбираться =\\)"; //todo send message to tg chat with errors to debug
-                //todo special symbols
-            }
+                TelegramCommands.Locations => await _locationDescriptionProvider.GetLocations(),
+                TelegramCommands.Forecast => await _powderDayMessageProvider.GetPowderDaysMessage(1), //todo do not send notification if forecast was requested before
+                TelegramCommands.Subscribe => await _userManager.SetUserSubscription(update.Message.Chat, true),
+                TelegramCommands.Unsubscribe => await _userManager.SetUserSubscription(update.Message.Chat, false),
+                TelegramCommands.Help => "Поддерживаемые команды: /locations, /forecast, /subscribe, /unsubscribe",
+                _ => "Неизвестная команда. Используй /help, чтобы ознакомиться с командами."
+            };
 
             return response;
         }

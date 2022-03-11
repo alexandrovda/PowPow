@@ -1,4 +1,5 @@
-﻿using System.Threading;
+﻿using System;
+using System.Threading;
 using System.Threading.Tasks;
 using log4net;
 using PowAlertTelegramBot.Handlers;
@@ -36,7 +37,24 @@ namespace PowAlertTelegramBot.Services
         private async Task<Message> HandleUpdate(ITelegramBotClient client, Update update,
             CancellationToken cancellationToken)
         {
-            var message = await _updateHandler.HandleUpdate(update);
+            var message = string.Empty;
+            try
+            {
+                message = await _updateHandler.HandleUpdate(update);
+            }
+            catch (Exception e)
+            {
+                _log.Error(e);
+                message = "Произошла внутренняя ошибка. Будем разбираться =\\)"; //todo send message to tg chat with errors to debug
+                //todo special symbols
+            }
+            
+            if (string.IsNullOrEmpty(message))
+            {
+                _log.Error("Hmmm, empty message to responde");
+                return null;
+            }
+
             return await SendTextMessage(message, update.Message.Chat.Id, cancellationToken);
         }
 
