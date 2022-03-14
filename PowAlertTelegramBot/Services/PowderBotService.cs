@@ -1,0 +1,87 @@
+﻿using System;
+using System.Threading;
+using System.Threading.Tasks;
+using log4net;
+using PowAlertTelegramBot.Handlers;
+using Telegram.Bot;
+using Telegram.Bot.Extensions.Polling;
+using Telegram.Bot.Types;
+using Telegram.Bot.Types.Enums;
+
+namespace PowAlertTelegramBot.Services
+{
+    public class PowderBotService
+    {
+        private const string ErrorMessage = "Произошла внутренняя ошибка. Будем разбираться =\\)";
+        private readonly ITelegramBotClient _telegramBotClient;
+        private readonly UpdateHandler _updateHandler;
+        private readonly ErrorHandler _errorHandler;
+        private readonly ILog _log;
+        private readonly NotificationService _notificationService;
+        private readonly MessageService _messageService;
+
+        public PowderBotService(ITelegramBotClient telegramBotClient, UpdateHandler updateHandler,
+            ErrorHandler errorHandler, NotificationService notificationService, ILog log, MessageService messageService)
+        {
+            _telegramBotClient = telegramBotClient;
+            _updateHandler = updateHandler;
+            _errorHandler = errorHandler;
+            _log = log;
+            _messageService = messageService;
+            _notificationService = notificationService;
+        }
+
+        public void StartHandlingMessages()
+        {
+            _log.Info("Starting Telegram bot!");
+            var receiverOptions = new ReceiverOptions { AllowedUpdates = new[] { UpdateType.Message } };
+            _telegramBotClient.StartReceiving(HandleUpdate, _errorHandler.HandleError, receiverOptions);
+            _log.Info("Bot is running!");
+
+        }
+
+        public void StartSendingNotifications()
+        {
+            Task.Run(() => NotificationLoop(_log, CancellationToken.None));
+        }
+
+        private async Task HandleUpdate(ITelegramBotClient client, Update update,
+            CancellationToken cancellationToken)
+        {
+            try
+            {
+                var message = await _updateHandler.HandleUpdate(update);
+                if (string.IsNullOrEmpty(message))
+                {
+                    _log.Error("Hmmm, empty message to responde");
+                    message = ErrorMessage;
+                }
+
+                await _messageService.SendTextMessage(message, update.Message.Chat.Id, cancellationToken);
+            }
+            catch (Exception e)
+            {
+                _log.Error(e);
+                await _messageService.SendTextMessage(ErrorMessage, update.Message.Chat.Id, cancellationToken);
+            }
+        }
+
+        private async Task NotificationLoop(ILog log, CancellationToken cancellationToken)
+        {
+            while (true)
+            {
+                log.Info("Notification loop iteration running");
+                try
+                {
+                    await _notificationService.NotifyUsers(cancellationToken);
+                }
+                catch (Exception e)
+                {
+                    log.Error(e);
+                }
+
+                await Task.Delay(TimeSpan.FromMinutes(20), cancellationToken);
+            }
+        }
+    }
+}
