@@ -44,7 +44,7 @@ namespace PowAlertTelegramBot.Services
                 stringBuilder.AppendLine(_locationDescriptionProvider.GetLocationNameWithLink(forecast.Location));
                 foreach (var powderDay in powderDays)
                 {
-                    stringBuilder.AppendLine($"{powderDay.Date:yy-MMM-dd [ddd]} ❄️ подсыплет ❄️ {powderDay.SnowCM:00} см"); //todo snow higher then 1m
+                    stringBuilder.AppendLine($"{powderDay.Date:dd-MMM-yy [ddd]} ❄️ подсыплет ❄️ {powderDay.SnowCM:00} см"); //todo snow higher then 1m
                 }
 
                 stringBuilder.AppendLine("~-----------------------------------------------------------~");

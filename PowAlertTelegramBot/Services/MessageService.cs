@@ -47,7 +47,7 @@ namespace PowAlertTelegramBot.Services
                     yield return block;
                     yield break;
                 }
-                lastNewLine = block.LastIndexOf("\r\n", StringComparison.InvariantCulture);
+                lastNewLine = block.LastIndexOf("\r\n", StringComparison.InvariantCultureIgnoreCase);
                 if (lastNewLine == -1)
                 {
                     yield return block;
