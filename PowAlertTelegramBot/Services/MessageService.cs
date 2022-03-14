@@ -11,8 +11,8 @@ namespace PowAlertTelegramBot.Services
     public class MessageService
     {
         private readonly ITelegramBotClient _telegramBotClient;
-        private const int MaxMessageLength = 4096;
-        public static ParseMode ParseMode = ParseMode.MarkdownV2;
+        private static readonly int MaxMessageLength = " ".Length * 4096;
+        private static readonly ParseMode ParseMode = ParseMode.MarkdownV2;
 
         public MessageService(ITelegramBotClient telegramBotClient)
         {
