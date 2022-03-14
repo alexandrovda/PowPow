@@ -1,11 +1,9 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using log4net;
-using PowAlertTelegramBot.Handlers;
 using Telegram.Bot;
-using Telegram.Bot.Extensions.Polling;
-using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
 
 namespace PowAlertTelegramBot.Services
@@ -13,66 +11,60 @@ namespace PowAlertTelegramBot.Services
     public class MessageService
     {
         private readonly ITelegramBotClient _telegramBotClient;
-        private readonly UpdateHandler _updateHandler;
-        private readonly ErrorHandler _errorHandler;
-        private readonly ILog _log;
+        private const int MaxMessageLength = 4096;
+        public static ParseMode ParseMode = ParseMode.MarkdownV2;
 
-        public MessageService(ITelegramBotClient telegramBotClient, UpdateHandler updateHandler, ErrorHandler errorHandler, ILog log)
+        public MessageService(ITelegramBotClient telegramBotClient)
         {
             _telegramBotClient = telegramBotClient;
-            _updateHandler = updateHandler;
-            _errorHandler = errorHandler;
-            _log = log;
         }
 
-        public void StartHandlingMessages()
+        public async Task SendTextMessage(string message, long chatId, CancellationToken cancellationToken)
         {
-            _log.Info("Starting Telegram bot!");
-            var receiverOptions = new ReceiverOptions { AllowedUpdates = new[] { UpdateType.Message } };
-            _telegramBotClient.StartReceiving(HandleUpdate, _errorHandler.HandleError, receiverOptions);
-            _log.Info("Bot is running!");
-
-        }
-
-        private async Task<Message> HandleUpdate(ITelegramBotClient client, Update update,
-            CancellationToken cancellationToken)
-        {
-            var message = string.Empty;
-            try
-            {
-                message = await _updateHandler.HandleUpdate(update);
-            }
-            catch (Exception e)
-            {
-                _log.Error(e);
-                message = "Произошла внутренняя ошибка. Будем разбираться =\\)"; //todo send message to tg chat with errors to debug
-                //todo special symbols
-            }
+            var markdownMessage = EscapeMarkDown2ReservedSymbols(message);
+            var messageBlocks = SplitByMaxMessageLength(markdownMessage).ToList();
             
-            if (string.IsNullOrEmpty(message))
+            foreach (var block in messageBlocks)
             {
-                _log.Error("Hmmm, empty message to responde");
-                return null;
+                await _telegramBotClient.SendTextMessageAsync(chatId, block, ParseMode, cancellationToken: cancellationToken);
+            }
+        }
+        
+        private static IEnumerable<string> SplitByMaxMessageLength(string message)
+        {
+            if (string.IsNullOrEmpty(message) || message.Length <= MaxMessageLength)
+            {
+                yield return message;
+                yield break;
             }
 
-            return await SendTextMessage(message, update.Message.Chat.Id, cancellationToken);
+            int lastNewLine;
+            for (var i = 0; i < message.Length; i+=lastNewLine)
+            {
+                var block = message.Substring(i, Math.Min(MaxMessageLength, message.Length - i));
+                if (block.Length < MaxMessageLength)
+                {
+                    yield return block;
+                    yield break;
+                }
+                lastNewLine = block.LastIndexOf("\r\n", StringComparison.Ordinal);
+                if (lastNewLine == -1)
+                {
+                    yield return block;
+                }
+                yield return block[..lastNewLine];
+            }
         }
 
-        public Task<Message> SendTextMessage(string message, long chatId, CancellationToken cancellationToken)
+        private static string EscapeMarkDown2ReservedSymbols(string message)
         {
             //Characters '_', '*', '[', ']', '(', ')', '~', '`', '>', '#', '+', '-', '=', '|', '{', '}', '.', '!' are reserved and must be escaped with the preceding '\'
-            message = message.Replace(".", "\\.")
+            return message.Replace(".", "\\.")
                 .Replace("#", "\\#")
                 .Replace("-", "\\-")
                 //.Replace("(", "\\(")
                 //.Replace(")", "\\)")
                 .Replace("=", "\\=");//todo
-            return _telegramBotClient.SendTextMessageAsync(chatId, message, ParseMode.MarkdownV2, cancellationToken: cancellationToken);
         }
-    }
-
-    public static class MessageProcessing
-    {
-        
     }
 }

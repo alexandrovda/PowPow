@@ -36,9 +36,11 @@ namespace PowAlertTelegramBot.DI
 
             builder.RegisterType<UpdateHandler>();
             builder.RegisterType<ErrorHandler>();
+           
             builder.RegisterType<MessageService>();
-            
             builder.RegisterType<NotificationService>();
+            
+            builder.RegisterType<PowderBotService>();
             
             return builder.Build();
         }
