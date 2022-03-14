@@ -51,6 +51,7 @@ namespace PowAlertTelegramBot.Services
                 if (lastNewLine == -1)
                 {
                     yield return block;
+                    yield break;
                 }
                 yield return block[..lastNewLine];
             }
