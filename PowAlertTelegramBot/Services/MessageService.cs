@@ -11,7 +11,7 @@ namespace PowAlertTelegramBot.Services
     public class MessageService
     {
         private readonly ITelegramBotClient _telegramBotClient;
-        private static readonly int MaxMessageLength = " ".Length * 4096;
+        private static readonly int MaxMessageLength = 4096;
         private static readonly ParseMode ParseMode = ParseMode.MarkdownV2;
 
         public MessageService(ITelegramBotClient telegramBotClient)
@@ -47,7 +47,7 @@ namespace PowAlertTelegramBot.Services
                     yield return block;
                     yield break;
                 }
-                lastNewLine = block.LastIndexOf("\r\n", StringComparison.InvariantCultureIgnoreCase);
+                lastNewLine = block.LastIndexOf(Environment.NewLine);
                 if (lastNewLine == -1)
                 {
                     yield return block;
