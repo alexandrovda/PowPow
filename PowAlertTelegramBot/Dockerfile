@@ -23,12 +23,13 @@ FROM mcr.microsoft.com/dotnet/aspnet:6.0
 WORKDIR /app
 COPY --from=build /app ./
 # Set the locale
-RUN apt-get -y install locales
-RUN sed -i '/en_RU.UTF-8/s/^# //g' /etc/locale.gen && \
-    locale-gen
-ENV LANG en_RU.UTF-8  
-ENV LANGUAGE en_RU:en  
-ENV LC_ALL en_RU.UTF-8  
+RUN apt-get update
+RUN apt-get upgrade -y
+RUN apt-get install -y language-pack-ru
+ENV LANGUAGE ru_RU.UTF-8
+ENV LANG ru_RU.UTF-8
+ENV LC_ALL ru_RU.UTF-8
+RUN locale-gen ru_RU.UTF-8 && dpkg-reconfigure locales
 
 ENV TZ Asia/Yekaterinburg
 ENTRYPOINT ["dotnet", "PowAlertTelegramBot.dll"]
