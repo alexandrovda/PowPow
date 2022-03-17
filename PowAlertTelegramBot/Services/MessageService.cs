@@ -63,6 +63,7 @@ namespace PowAlertTelegramBot.Services
             return message.Replace(".", "\\.")
                 .Replace("#", "\\#")
                 .Replace("-", "\\-")
+                .Replace("!", "\\!")
                 //.Replace("(", "\\(")
                 //.Replace(")", "\\)")
                 .Replace("=", "\\=");//todo

@@ -13,6 +13,25 @@ namespace PowAlertTelegramBot.Handlers
         private readonly IPowderDayMessageProvider _powderDayMessageProvider;
         private readonly ILog _log;
         private readonly UserManager _userManager;
+        private const string HelpMessage = 
+@"Привет! 
+
+Этот бот создан, чтобы упростить жизнь простому любителю раскатать свежий снег.
+Пользуясь им, можно не просматривать снова и снова погодные сайты для каждого из своих любимых спотов в ожидании снега.
+
+Бот собирает прогнозы погоды для заданных мест. Текущий список можно посмотреть с помощью команды /locations
+
+Команда /subscribe позволяет подписаться на уведомления о снегопадах. 
+Если в течении следующих 14 дней где-то обещают выпадение более 7 см снега за день, то бот пришлет оповещение.
+
+Команда /forecast покажет прогноз на 14 дней для всех локаций.
+
+Команда /unsubscribe отпишет от рассылки.
+
+Пока список мест ограничен Уральским регионом.
+
+Для добавления новых локаций можно связаться с автором по email snailonfuji@yandex.ru
+Также можно присылать свои замечания и пожелания.";
 
         public UpdateHandler(LocationDescriptionProvider locationDescriptionProvider, IPowderDayMessageProvider powderDayMessageProvider, ILog log, UserManager userManager)
         {
@@ -24,7 +43,6 @@ namespace PowAlertTelegramBot.Handlers
 
         public async Task<string> HandleUpdate(Update update)
         {
-            string response;
             if (update.Type != UpdateType.Message || update.Message == null)
             {
                 _log.Info($"Recieved update with type [{update.Type}]");
@@ -35,13 +53,14 @@ namespace PowAlertTelegramBot.Handlers
             _log.Info(
                 $"Recieved message with text [{messageText}] from [{update.Message.Chat.Id}:{update.Message.Chat.Username}]");
 
-            response = messageText switch
+            var response = messageText switch
             {
                 TelegramCommands.Locations => await _locationDescriptionProvider.GetLocations(),
                 TelegramCommands.Forecast => await _powderDayMessageProvider.GetPowderDaysMessage(1), //todo do not send notification if forecast was requested before
                 TelegramCommands.Subscribe => await _userManager.SetUserSubscription(update.Message.Chat, true),
                 TelegramCommands.Unsubscribe => await _userManager.SetUserSubscription(update.Message.Chat, false),
-                TelegramCommands.Help => "Поддерживаемые команды: /locations, /forecast, /subscribe, /unsubscribe",
+                TelegramCommands.Start => HelpMessage,
+                TelegramCommands.Help => HelpMessage,
                 _ => "Неизвестная команда. Используй /help, чтобы ознакомиться с командами."
             };
 
