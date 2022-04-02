@@ -41,7 +41,7 @@ namespace PowAlertTelegramBot.Services
 
                 await _userManager.UpdateUserNextPowderDayNotification(user, DateTime.UtcNow, NotificationHour);
                 
-                _log.Info($"User [{user.TelegramId}/({user.FirstName}_{user.LastName})] notified");
+                _log.Info($"User [{user.TelegramId}/({user.UserName}_{user.FirstName}_{user.LastName})] notified");
                 await Task.Delay(TimeSpan.FromSeconds(10), cancellationToken);
             }
         }

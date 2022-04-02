@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Core.Domain;
 using Core.Storage;
+using Domain.Domain;
 using FluentAssertions;
 using Infrastructure;
 using NUnit.Framework;
@@ -32,13 +33,25 @@ namespace IntegrationTests
         {
             var storage = new MongoStorage<Location>(_connectionString, _dataBase);
             var name = Guid.NewGuid().ToString();
-            await storage.AddItem(new Location { Latitude = 1.2, Longitude = 2.1, Name = name });
+            await storage.AddItem(new Location
+            {
+                Latitude = 1.2, 
+                Longitude = 2.1, 
+                Name = name, 
+                ForecastLinks = new []{ new ForecastLink {MeteoProviderName = "rp5", Link = "https://rp5.ru/%D0%9F%D0%BE%D0%B3%D0%BE%D0%B4%D0%B0_%D0%B2_%D0%9A%D1%8B%D1%82%D0%BB%D1%8B%D0%BC%D0%B5"}}
+            });
 
             var locations = await storage.GetAllItems();
-            locations.Where(location => location.Name == name).Should().HaveCount(1);
+            var loc = locations.Single(location => location.Name == name);
+            
+            var loc1 = await storage.GetItem(loc.Id);
+            loc1.Name.Should().Be(loc.Name);
+            
+            loc.ForecastLinks[0].MeteoProviderName.Should().Be("rp5");
+            
             locations.Where(location => location.Id == null).Should().BeEmpty();
 
-            await storage.DeleteItem(locations[0]);
+            await storage.DeleteItem(loc);
             locations = await storage.GetAllItems();
             locations.Any(location => location.Name == name).Should().BeFalse();
         }
@@ -52,7 +65,7 @@ namespace IntegrationTests
             await storage.AddForecast(new Forecast
             {
                 Interval = intervalString,
-                Location = location,
+                LocationId = location.Id,
                 ObtainedAt = new DateTime(1, 1, 1),
                 Periods = new List<OnePeriodForecast>
                     { new OnePeriodForecast { SnowCM = 100 }, new OnePeriodForecast { PrecipitationMM = 40 } }
@@ -90,6 +103,19 @@ namespace IntegrationTests
             var day2 = (await storage.GetItems(pd => pd.Date >= date)).Single(pday => pday.Id == day.Id);
             day2.Periods.Count().Should().Be(2);
             day2.Periods[1].SnowCM.Should().Be(2);
+        }
+        
+        [Test]
+        public async Task ShouldForecastUrlTemplateCreateRead()
+        {
+            var storage = new MongoStorage<ForecastUrlTemplate>(_connectionString, _dataBase);
+
+            await storage.AddItem(new ForecastUrlTemplate
+                {UrlTemplate = "https://www.meteoblue.com/en/weather/14-days/{0}N{1}E"}); //todo N E
+            await storage.AddItem(new ForecastUrlTemplate
+                {UrlTemplate = "https://www.yr.no/en/forecast/graph/{0},{1}"}); //todo N E
+            
+            //read
         }
     }
 }

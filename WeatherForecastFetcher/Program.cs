@@ -35,8 +35,8 @@ namespace WeatherForecastFetcher
                     var forecastsGotToday = await weatherStorage.GetForecasts(DateTime.Now.Date);
                     var locationsToGetForecastToday = locations
                         .Where(location => forecastsGotToday
-                            .Select(forecast => forecast.Location.Name)
-                            .All(name => name != location.Name));
+                            .Select(forecast => forecast.LocationId)
+                            .All(id => id != location.Id));
 
                     log.Info($"Will get forecats for [{locationsToGetForecastToday.Count()}] location(s)");
 
@@ -49,7 +49,7 @@ namespace WeatherForecastFetcher
                         return new Forecast
                         {
                             Interval = locationForecast.Interval,
-                            Location = location,
+                            LocationId = location.Id,
                             ObtainedAt = DateTime.Now.Date,
                             Periods = locationForecast.Periods.Select(period => new OnePeriodForecast
                             {

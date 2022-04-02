@@ -70,7 +70,7 @@ namespace PowAlertTelegramBot.Services
         {
             while (true)
             {
-                log.Info("Notification loop iteration running");
+                //log.Info("Notification loop iteration running");
                 try
                 {
                     await _notificationService.NotifyUsers(cancellationToken);

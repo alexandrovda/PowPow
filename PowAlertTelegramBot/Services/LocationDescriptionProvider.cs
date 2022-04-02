@@ -28,7 +28,13 @@ namespace PowAlertTelegramBot.Services
             return message;
         }
 
-        public string GetLocationNameWithLink(Location location)
+        public async Task<string> GetLocationNameWithLink(string locationId)
+        {
+            var location = await _locationStorage.GetItem(locationId);
+            return GetLocationNameWithLink(location);
+        }
+
+        private string GetLocationNameWithLink(Location location)
         {
             return $"🏔[{location.Name}](https://opentopomap.org/#map=14/{location.Latitude.ToString(CultureInfo.InvariantCulture)}/{location.Longitude.ToString(CultureInfo.InvariantCulture)})";
         }

@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Linq.Expressions;
 using System.Threading.Tasks;
-using Core.Domain;
+using Domain.Storage;
 using MongoDB.Bson;
 using MongoDB.Driver;
 
@@ -32,6 +32,11 @@ namespace Core.Storage
         public Task<List<T>> GetItems(Expression<Func<T, bool>> filter)
         {
             return _database.GetCollection<T>(_collectionName).Find(filter).ToListAsync();
+        }
+        
+        public Task<T> GetItem(string id)
+        {
+            return _database.GetCollection<T>(_collectionName).Find(item => item.Id == id).SingleAsync();
         }
 
         public Task AddItem(T item)

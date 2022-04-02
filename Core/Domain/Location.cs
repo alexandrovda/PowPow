@@ -1,4 +1,5 @@
 using Core.Storage;
+using Domain.Storage;
 
 namespace Core.Domain
 {
@@ -9,5 +10,7 @@ namespace Core.Domain
         public double Longitude { get; set; }
         public string Name { get; set; }
         public string Id { get; set; }
+
+        public ForecastLink[] ForecastLinks { get; set; }
     }
 }

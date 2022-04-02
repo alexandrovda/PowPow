@@ -12,7 +12,7 @@ namespace Core.Storage
     {
         private readonly IMongoClient _mongoClient;
         private readonly string _dataBaseName;
-        private readonly IMongoDatabase _database;
+        private readonly IMongoDatabase _database; //todo use  MongoStorage<Forecast>
 
         public MongoWeatherStorage(string connectionString, string dataBaseName)
         {
@@ -24,7 +24,7 @@ namespace Core.Storage
         public Task<List<Forecast>> GetForecastsForLocation(Location location, DateTime? obtainedAt = null)
         {
             return _database.GetCollection<Forecast>("forecast")
-                .Find(forecast => forecast.Location.Name == location.Name && (!obtainedAt.HasValue || forecast.ObtainedAt == obtainedAt))
+                .Find(forecast => forecast.LocationId == location.Id && (!obtainedAt.HasValue || forecast.ObtainedAt == obtainedAt))
                 .ToListAsync();
         }
         

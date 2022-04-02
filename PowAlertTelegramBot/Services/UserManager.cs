@@ -65,9 +65,29 @@ namespace PowAlertTelegramBot.Services
                 await _userStorage.UpdateItem(user);
             }
 
-            _log.Info($"User [{chat.Id}] subscription changed to [{subscribe}]"); //todo move to infra code
+            _log.Info($"User [{chat.Id}:{chat.Username}_{chat.FirstName}_{chat.LastName}] subscription changed to [{subscribe}]"); //todo move to infra code
             
             return successMessage;
+        }
+
+        public async Task AddUser(Chat chat)
+        {
+            var users = await _userStorage.GetItems(user => user.TelegramId == chat.Id);
+            var user = users.SingleOrDefault();
+
+            if (user is null)
+            {
+                await _userStorage.AddItem(new User
+                {
+                    TelegramId = chat.Id,
+                    UserName = chat.Username,
+                    FirstName = chat.FirstName,
+                    LastName = chat.LastName,
+                    Subscribed = false,
+                    TimeZone = 5 //todo ask user for timezone
+                });
+                _log.Info($"User [{chat.Id}:{chat.Username}_{chat.FirstName}_{chat.LastName}] added"); 
+            }
         }
     }
 }

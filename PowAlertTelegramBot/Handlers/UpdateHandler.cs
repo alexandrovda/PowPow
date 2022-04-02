@@ -43,6 +43,9 @@ namespace PowAlertTelegramBot.Handlers
 
         public async Task<string> HandleUpdate(Update update)
         {
+            var chat = update.Message.Chat;
+            await _userManager.AddUser(chat); //adding all users
+            
             if (update.Type != UpdateType.Message || update.Message == null)
             {
                 _log.Info($"Recieved update with type [{update.Type}]");
@@ -51,14 +54,14 @@ namespace PowAlertTelegramBot.Handlers
 
             var messageText = update.Message.Text;
             _log.Info(
-                $"Recieved message with text [{messageText}] from [{update.Message.Chat.Id}:{update.Message.Chat.Username}]");
+                $"Recieved message with text [{messageText}] from [{chat.Id}:{chat.Username}_{chat.FirstName}_{chat.LastName}]");
 
             var response = messageText switch
             {
                 TelegramCommands.Locations => await _locationDescriptionProvider.GetLocations(),
                 TelegramCommands.Forecast => await _powderDayMessageProvider.GetPowderDaysMessage(1), //todo do not send notification if forecast was requested before
-                TelegramCommands.Subscribe => await _userManager.SetUserSubscription(update.Message.Chat, true),
-                TelegramCommands.Unsubscribe => await _userManager.SetUserSubscription(update.Message.Chat, false),
+                TelegramCommands.Subscribe => await _userManager.SetUserSubscription(chat, true),
+                TelegramCommands.Unsubscribe => await _userManager.SetUserSubscription(chat, false),
                 TelegramCommands.Start => HelpMessage,
                 TelegramCommands.Help => HelpMessage,
                 _ => "Неизвестная команда. Используй /help, чтобы ознакомиться с командами."

@@ -1,5 +1,6 @@
 ﻿using System;
 using Core.Storage;
+using Domain.Storage;
 
 namespace Core.Domain
 {
@@ -16,15 +17,5 @@ namespace Core.Domain
 
         public int TimeZone { get; set; }
         public string Id { get; set; }
-    }
-
-    public class CollectionNameAttribute : Attribute
-    {
-        public CollectionNameAttribute(string collectionName)
-        {
-            CollectionName = collectionName;
-        }
-
-        public string CollectionName { get;}
     }
 }

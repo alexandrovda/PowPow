@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Core.Storage;
+using Domain.Storage;
 
 namespace Core.Domain
 {
@@ -9,7 +10,16 @@ namespace Core.Domain
         public DateTime ObtainedAt { get; set; }
         public List<OnePeriodForecast>  Periods { get; set; }
         public string Interval { get; set; }
+        
+        [Obsolete] //todo remove
         public Location Location { get; set; }
+        
+        public string LocationId
+        {
+            get => Location.Id;
+            set => LocationId = value;
+        }
+
         public string Id { get; set; }
     }
     
