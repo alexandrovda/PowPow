@@ -29,7 +29,7 @@ namespace PowAlertTelegramBot.Services
         public async Task NotifyUsers(CancellationToken cancellationToken)
         {
             var usersToNotify = await _userManager.GetUsersToNotify();
-            _log.Info($"Users count to notify [{usersToNotify.Count}]");
+            //_log.Info($"Users count to notify [{usersToNotify.Count}]");
             if(!usersToNotify.Any())
                 return;
 
