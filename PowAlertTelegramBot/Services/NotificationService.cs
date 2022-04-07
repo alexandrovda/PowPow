@@ -11,6 +11,7 @@ namespace PowAlertTelegramBot.Services
     public class NotificationService
     {
         private const int NotificationHour = 10;
+        private const string Unsubscribe = "\r\nОтписаться от рассылки: " + TelegramCommands.Unsubscribe;
         private readonly UserManager _userManager;
         private readonly MessageService _messageService;
         private readonly IPowderDayMessageProvider _powderDayMessageProvider;
@@ -34,14 +35,17 @@ namespace PowAlertTelegramBot.Services
                 return;
 
             var message = await _powderDayMessageProvider.GetPowderDaysMessage(_settings.Snow.DesiredSnowCm);
-            message += "\r\nОтписаться от рассылки: " + TelegramCommands.Unsubscribe; 
+
             foreach (var user in usersToNotify)
             {
-                await _messageService.SendTextMessage(message, user.TelegramId, cancellationToken);//todo chatId or userName
+                if (!string.IsNullOrEmpty(message))
+                {
+                    await _messageService.SendTextMessage(message + Unsubscribe, user.TelegramId, cancellationToken); //todo chatId or userName
+                    _log.Info($"User [{user.TelegramId}/({user.UserName}_{user.FirstName}_{user.LastName})] notified");
+                }
 
                 await _userManager.UpdateUserNextPowderDayNotification(user, DateTime.UtcNow, NotificationHour); //todo do not update if there is no forecast data
                 
-                _log.Info($"User [{user.TelegramId}/({user.UserName}_{user.FirstName}_{user.LastName})] notified");
                 await Task.Delay(TimeSpan.FromSeconds(10), cancellationToken);
             }
         }
