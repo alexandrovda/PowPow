@@ -60,7 +60,12 @@ namespace PowAlertTelegramBot.Services
                 stringBuilder.AppendLine("~-----------------------------------------------------------~");
             }
 
-            return stringBuilder.ToString();
+            var powderDaysMessage = stringBuilder.ToString();
+            if (string.IsNullOrEmpty(powderDaysMessage))
+            {
+                powderDaysMessage = "Снега пока не обещают, но вы держитесь!";
+            }
+            return powderDaysMessage;
         }
     }
 }
