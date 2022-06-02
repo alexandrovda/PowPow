@@ -10,7 +10,7 @@ namespace PowAlertTelegramBot.Services
 {
     public interface IPowderDayMessageProvider
     {
-        Task<string> GetPowderDaysMessage(double? DesiredSnowCm);
+        Task<string> GetPowderDaysMessage(double? DesiredSnowCm, bool withNoSnowMessage = false);
     }
     class PowderDayMessageProvider : IPowderDayMessageProvider
     {
@@ -27,7 +27,7 @@ namespace PowAlertTelegramBot.Services
             _forecastSiteLinkProvider = forecastSiteLinkProvider;
         }
 
-        public async Task<string> GetPowderDaysMessage(double? DesiredSnowCm)
+        public async Task<string> GetPowderDaysMessage(double? DesiredSnowCm, bool withNoSnowMessage = false)
         {
             var obtainedAt = DateTime.Now.Date.AddDays(0);
             var forecasts = await _weatherStorage.GetForecasts(obtainedAt); 
@@ -61,7 +61,7 @@ namespace PowAlertTelegramBot.Services
             }
 
             var powderDaysMessage = stringBuilder.ToString();
-            if (string.IsNullOrEmpty(powderDaysMessage))
+            if (withNoSnowMessage && string.IsNullOrEmpty(powderDaysMessage))
             {
                 powderDaysMessage = "Снега пока не обещают, но вы держитесь!";
             }

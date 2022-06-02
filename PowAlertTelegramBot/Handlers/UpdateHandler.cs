@@ -59,7 +59,7 @@ namespace PowAlertTelegramBot.Handlers
             var response = messageText switch
             {
                 TelegramCommands.Locations => await _locationDescriptionProvider.GetLocations(),
-                TelegramCommands.Forecast => await _powderDayMessageProvider.GetPowderDaysMessage(1), //todo do not send notification if forecast was requested before
+                TelegramCommands.Forecast => await _powderDayMessageProvider.GetPowderDaysMessage(1, true), //todo do not send notification if forecast was requested before
                 TelegramCommands.Subscribe => await _userManager.SetUserSubscription(chat, true),
                 TelegramCommands.Unsubscribe => await _userManager.SetUserSubscription(chat, false),
                 TelegramCommands.Start => HelpMessage,
