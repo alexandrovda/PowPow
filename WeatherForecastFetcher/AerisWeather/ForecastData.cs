@@ -261,13 +261,13 @@ namespace WeatherForecastFetcher.AerisWeather
         public int? Uvi { get; set; }
 
         [JsonProperty("solradWM2")]
-        public int? SolradWM2 { get; set; }
+        public double? SolradWM2 { get; set; }
 
         [JsonProperty("solradMinWM2")]
-        public int? SolradMinWM2 { get; set; }
+        public double? SolradMinWM2 { get; set; }
 
         [JsonProperty("solradMaxWM2")]
-        public int? SolradMaxWM2 { get; set; }
+        public double? SolradMaxWM2 { get; set; }
 
         [JsonProperty("isDay")]
         public bool? IsDay { get; set; }
