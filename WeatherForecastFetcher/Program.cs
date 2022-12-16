@@ -12,9 +12,9 @@ namespace WeatherForecastFetcher
 {
     class Program
     {
-        private static readonly log4net.ILog log = log4net.LogManager.GetLogger("ForecastFetcher");
+        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger("ForecastFetcher");
 
-        static async Task Main(string[] args)
+        static async Task Main()
         {
             var settingsProvider = new SettingsProvider("settings.json", "secrets.json");
             var settings = settingsProvider.GetSettings();
@@ -29,16 +29,17 @@ namespace WeatherForecastFetcher
                 var needRetry = false;
                 try
                 {
-                    log.Info("Starting to get forecasts");
+                    Log.Info("Starting to get forecasts");
 
                     var locations = await locationStorage.GetAllItems();
                     var forecastsGotToday = await weatherStorage.GetForecasts(DateTime.Now.Date);
                     var locationsToGetForecastToday = locations
                         .Where(location => forecastsGotToday
                             .Select(forecast => forecast.LocationId)
-                            .All(id => id != location.Id));
+                            .All(id => id != location.Id))
+                        .ToArray();
 
-                    log.Info($"Will get forecats for [{locationsToGetForecastToday.Count()}] location(s)");
+                    Log.Info($"Will get forecats for [{locationsToGetForecastToday.Count()}] location(s)");
 
                     var todayGotForecasts = locationsToGetForecastToday.Select(async location =>
                     {
@@ -56,12 +57,12 @@ namespace WeatherForecastFetcher
                                 Date = period.ValidTime,
                                 MaxTemp = period.MaxTempC,
                                 MinTemp = period.MinTempC,
-                                PrecipitationMM = period.PrecipMM,
-                                SnowCM = period.SnowCM,
+                                PrecipitationMM = period.PrecipMm,
+                                SnowCM = period.SnowCm,
                                 SunriseAt = period.Sunrise,
                                 SunsetAt = period.Sunset,
                                 WindDir = period.WindDir,
-                                WindSpeedKPH = period.WindSpeedKPH
+                                WindSpeedKPH = period.WindSpeedKph
                             }).ToList()
                         };
                     }).ToArray();
@@ -73,16 +74,17 @@ namespace WeatherForecastFetcher
                         await weatherStorage.AddForecast(forecast);
                     }
 
-                    log.Info($"Finished!\r\n Obtained forecasts for [{todayGotForecasts.Length}] location(s)");
+                    Log.Info($"Finished!\r\n Obtained forecasts for [{todayGotForecasts.Length}] location(s)");
                 }
                 catch (Exception e)
                 {
-                    log.Error(e);
+                    Log.Error(e);
                     needRetry = false; //todo 
                 }
 
                 Thread.Sleep(needRetry ? TimeSpan.FromSeconds(10) : TimeSpan.FromHours(1));
             }
+            // ReSharper disable once FunctionNeverReturns
         }
     }
 }

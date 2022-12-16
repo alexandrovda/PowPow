@@ -1,10 +1,12 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Core.Domain;
 using Infrastructure;
 using log4net;
+using PowAlertTelegramBot.Providers;
 
 namespace PowAlertTelegramBot.Services
 {
@@ -34,18 +36,26 @@ namespace PowAlertTelegramBot.Services
             if(!usersToNotify.Any())
                 return;
 
-            var message = await _powderDayMessageProvider.GetPowderDaysMessage(_settings.Snow.DesiredSnowCm);
+            var response = await _powderDayMessageProvider.GetPowderDaysMessage(_settings.Snow.DesiredSnowCm);
+
+            var result = new List<Response>();
+            result.AddRange(response);
+            var notify = false;
+            if (response.Any())
+            {
+                notify = true;
+                result.Add(new Response{Message = Unsubscribe});
+            }
+            if(!notify)
+                return;
 
             foreach (var user in usersToNotify)
             {
-                if (!string.IsNullOrEmpty(message))
-                {
-                    await _messageService.SendTextMessage(message + Unsubscribe, user.TelegramId, cancellationToken); //todo chatId or userName
-                    _log.Info($"User [{user.TelegramId}/({user.UserName}_{user.FirstName}_{user.LastName})] notified");
-                }
+                await _messageService.SendTextMessage(result.ToArray(), user.TelegramId, cancellationToken); //todo chatId or userName
+                _log.Info($"User [{user.TelegramId}/({user.UserName}_{user.FirstName}_{user.LastName})] notified");
 
                 await _userManager.UpdateUserNextPowderDayNotification(user, DateTime.UtcNow, NotificationHour); //todo do not update if there is no forecast data
-                
+
                 await Task.Delay(TimeSpan.FromSeconds(10), cancellationToken);
             }
         }

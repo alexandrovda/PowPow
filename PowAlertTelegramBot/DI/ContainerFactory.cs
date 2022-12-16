@@ -1,10 +1,10 @@
 using Autofac;
 using Core.Domain;
 using Core.Storage;
-using Domain.Domain;
 using Infrastructure;
 using log4net;
 using PowAlertTelegramBot.Handlers;
+using PowAlertTelegramBot.Providers;
 using PowAlertTelegramBot.Services;
 using Telegram.Bot;
 

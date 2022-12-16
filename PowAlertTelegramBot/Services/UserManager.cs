@@ -27,13 +27,13 @@ namespace PowAlertTelegramBot.Services
                                                      || user.NextPowderDayNotificationUTC.Value <= DateTime.UtcNow));
         }
 
-        public Task UpdateUserNextPowderDayNotification(User user, DateTime dateUTC, int notificationHour)
+        public Task UpdateUserNextPowderDayNotification(User user, DateTime dateUtc, int notificationHour)
         {
-            user.NextPowderDayNotificationUTC = dateUTC.Date.AddDays(1).AddHours(notificationHour).AddHours(-user.TimeZone);
+            user.NextPowderDayNotificationUTC = dateUtc.Date.AddDays(1).AddHours(notificationHour).AddHours(-user.TimeZone);
             return _userStorage.UpdateItem(user);
         }
 
-        public async Task<string> SetUserSubscription(Chat chat, bool subscribe)
+        public async Task<Response> SetUserSubscription(Chat chat, bool subscribe)
         {
             var successMessage = subscribe
                 ? "Подписали на рассылку прогноза ❄️❄️❄️"
@@ -58,7 +58,7 @@ namespace PowAlertTelegramBot.Services
             {
                 if (user.Subscribed == subscribe)
                 {
-                    return successMessage;
+                    return new Response {Message = successMessage};
                 }
 
                 user.Subscribed = subscribe;
@@ -67,7 +67,7 @@ namespace PowAlertTelegramBot.Services
 
             _log.Info($"User [{chat.Id}:{chat.Username}_{chat.FirstName}_{chat.LastName}] subscription changed to [{subscribe}]"); //todo move to infra code
             
-            return successMessage;
+            return new Response {Message = successMessage};
         }
 
         public async Task AddUser(Chat chat)

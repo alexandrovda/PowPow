@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Linq.Expressions;
 using System.Threading.Tasks;
-using Domain.Storage;
 using MongoDB.Bson;
 using MongoDB.Driver;
 
@@ -11,17 +10,13 @@ namespace Core.Storage
     public class MongoStorage<T>
     where T : IMongoStored
     {
-        private readonly IMongoClient _mongoClient;
-        private readonly string _dataBaseName;
         private readonly IMongoDatabase _database;
-        private readonly string _collectionName = ((CollectionNameAttribute) Attribute.GetCustomAttribute(typeof(T), typeof (CollectionNameAttribute)))
-            .CollectionName;
+        private readonly string _collectionName = ((CollectionNameAttribute) Attribute.GetCustomAttribute(typeof(T), typeof (CollectionNameAttribute)))?.CollectionName;
 
         public MongoStorage(string connectionString, string dataBaseName)
         {
-            _mongoClient = new MongoClient(connectionString);
-            _dataBaseName = dataBaseName;
-            _database = _mongoClient.GetDatabase(_dataBaseName);;
+            IMongoClient mongoClient = new MongoClient(connectionString);
+            _database = mongoClient.GetDatabase(dataBaseName);
         }
 
         public Task<List<T>> GetAllItems()

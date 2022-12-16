@@ -4,7 +4,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using Core.Domain;
 using Core.Storage;
-using Domain.Domain;
 using FluentAssertions;
 using Infrastructure;
 using NUnit.Framework;
@@ -61,7 +60,7 @@ namespace IntegrationTests
         {
             var storage = new MongoWeatherStorage(_connectionString, _dataBase);
             var intervalString = Guid.NewGuid().ToString();
-            var location = new Location { Latitude = 1.2, Longitude = 2.1, Name = "name" };
+            var location = new Location { Id = Guid.NewGuid().ToString(), Latitude = 1.2, Longitude = 2.1, Name = "name" };
             await storage.AddForecast(new Forecast
             {
                 Interval = intervalString,
@@ -71,11 +70,11 @@ namespace IntegrationTests
                     { new OnePeriodForecast { SnowCM = 100 }, new OnePeriodForecast { PrecipitationMM = 40 } }
             });
 
-            var dbForecasts = await storage.GetForecastsForLocation(location, new DateTime(1, 1, 1));
-            dbForecasts.Where(forecast => forecast.Interval == intervalString).Should().HaveCount(1);
+            var dbForecast = await storage.GetForecastsForLocation(location.Id, new DateTime(1, 1, 1));
+            dbForecast.ObtainedAt.Should().Be(new DateTime(1, 1, 1));
 
-            var dbForecasts1 = await storage.GetForecastsForLocation(location, new DateTime(2, 2, 2));
-            dbForecasts1.Should().BeEmpty();
+            var dbForecasts1 = await storage.GetForecastsForLocation(location.Id, new DateTime(2, 2, 2));
+            dbForecasts1.Should().BeNull();
         }
 
         [Test]

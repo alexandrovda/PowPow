@@ -115,7 +115,7 @@ namespace UnitTests
         public void ShouldDeserializeWeatherData()
         {
             var result = JsonConvert.DeserializeObject<ForecastData>(WeatherData);
-            result.CloudsCoded.Should().Be("BK");
+            result!.CloudsCoded.Should().Be("BK");
         }
         
         [Test]

@@ -7,7 +7,7 @@ namespace Core.Storage
 {
     public interface IWeatherStorage
     {
-        Task<List<Forecast>> GetForecastsForLocation(Location location, DateTime? obtainedAt = null);
+        Task<Forecast> GetForecastsForLocation(string locationId, DateTime? obtainedAt = null);
 
         Task<List<Forecast>> GetForecasts(DateTime obtainedAt);
         Task AddForecast(Forecast forecast);

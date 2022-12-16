@@ -1,7 +1,6 @@
 ﻿using Core.Storage;
-using Domain.Storage;
 
-namespace Domain.Domain
+namespace Core.Domain
 {
     [CollectionName("forecastUrlTemplates")]
     public class ForecastUrlTemplate : IMongoStored

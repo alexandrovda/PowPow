@@ -99,139 +99,139 @@ namespace WeatherForecastFetcher.AerisWeather
         public int? Pop { get; set; }
 
         [JsonProperty("precipMM")]
-        public double? PrecipMM { get; set; }
+        public double? PrecipMm { get; set; }
 
         [JsonProperty("precipIN")]
-        public double? PrecipIN { get; set; }
+        public double? PrecipIn { get; set; }
 
         [JsonProperty("iceaccum")]
         public int? Iceaccum { get; set; }
 
         [JsonProperty("iceaccumMM")]
-        public int? IceaccumMM { get; set; }
+        public int? IceaccumMm { get; set; }
 
         [JsonProperty("iceaccumIN")]
-        public int? IceaccumIN { get; set; }
+        public int? IceaccumIn { get; set; }
 
         [JsonProperty("snowCM")]
-        public double? SnowCM { get; set; }
+        public double? SnowCm { get; set; }
 
         [JsonProperty("snowIN")]
-        public double? SnowIN { get; set; }
+        public double? SnowIn { get; set; }
 
         [JsonProperty("pressureMB")]
-        public int? PressureMB { get; set; }
+        public int? PressureMb { get; set; }
 
         [JsonProperty("pressureIN")]
-        public double? PressureIN { get; set; }
+        public double? PressureIn { get; set; }
 
         [JsonProperty("windDir")]
         public string WindDir { get; set; }
 
         [JsonProperty("windDirDEG")]
-        public int? WindDirDEG { get; set; }
+        public int? WindDirDeg { get; set; }
 
         [JsonProperty("windSpeedKTS")]
-        public int? WindSpeedKTS { get; set; }
+        public int? WindSpeedKts { get; set; }
 
         [JsonProperty("windSpeedKPH")]
-        public int? WindSpeedKPH { get; set; }
+        public int? WindSpeedKph { get; set; }
 
         [JsonProperty("windSpeedMPH")]
-        public int? WindSpeedMPH { get; set; }
+        public int? WindSpeedMph { get; set; }
 
         [JsonProperty("windGustKTS")]
-        public int? WindGustKTS { get; set; }
+        public int? WindGustKts { get; set; }
 
         [JsonProperty("windGustKPH")]
-        public int? WindGustKPH { get; set; }
+        public int? WindGustKph { get; set; }
 
         [JsonProperty("windGustMPH")]
-        public int? WindGustMPH { get; set; }
+        public int? WindGustMph { get; set; }
 
         [JsonProperty("windDirMax")]
         public string WindDirMax { get; set; }
 
         [JsonProperty("windDirMaxDEG")]
-        public int? WindDirMaxDEG { get; set; }
+        public int? WindDirMaxDeg { get; set; }
 
         [JsonProperty("windSpeedMaxKTS")]
-        public int? WindSpeedMaxKTS { get; set; }
+        public int? WindSpeedMaxKts { get; set; }
 
         [JsonProperty("windSpeedMaxKPH")]
-        public int? WindSpeedMaxKPH { get; set; }
+        public int? WindSpeedMaxKph { get; set; }
 
         [JsonProperty("windSpeedMaxMPH")]
-        public int? WindSpeedMaxMPH { get; set; }
+        public int? WindSpeedMaxMph { get; set; }
 
         [JsonProperty("windDirMin")]
         public string WindDirMin { get; set; }
 
         [JsonProperty("windDirMinDEG")]
-        public int? WindDirMinDEG { get; set; }
+        public int? WindDirMinDeg { get; set; }
 
         [JsonProperty("windSpeedMinKTS")]
-        public int? WindSpeedMinKTS { get; set; }
+        public int? WindSpeedMinKts { get; set; }
 
         [JsonProperty("windSpeedMinKPH")]
-        public int? WindSpeedMinKPH { get; set; }
+        public int? WindSpeedMinKph { get; set; }
 
         [JsonProperty("windSpeedMinMPH")]
-        public int? WindSpeedMinMPH { get; set; }
+        public int? WindSpeedMinMph { get; set; }
 
         [JsonProperty("windDir80m")]
-        public string WindDir80m { get; set; }
+        public string WindDir80M { get; set; }
 
         [JsonProperty("windDir80mDEG")]
-        public int? WindDir80mDEG { get; set; }
+        public int? WindDir80MDeg { get; set; }
 
         [JsonProperty("windSpeed80mKTS")]
-        public int? WindSpeed80mKTS { get; set; }
+        public int? WindSpeed80MKts { get; set; }
 
         [JsonProperty("windSpeed80mKPH")]
-        public int? WindSpeed80mKPH { get; set; }
+        public int? WindSpeed80MKph { get; set; }
 
         [JsonProperty("windSpeed80mMPH")]
-        public int? WindSpeed80mMPH { get; set; }
+        public int? WindSpeed80MMph { get; set; }
 
         [JsonProperty("windGust80mKTS")]
-        public int? WindGust80mKTS { get; set; }
+        public int? WindGust80MKts { get; set; }
 
         [JsonProperty("windGust80mKPH")]
-        public int? WindGust80mKPH { get; set; }
+        public int? WindGust80MKph { get; set; }
 
         [JsonProperty("windGust80mMPH")]
-        public int? WindGust80mMPH { get; set; }
+        public int? WindGust80MMph { get; set; }
 
         [JsonProperty("windDirMax80m")]
-        public string WindDirMax80m { get; set; }
+        public string WindDirMax80M { get; set; }
 
         [JsonProperty("windDirMax80mDEG")]
-        public int? WindDirMax80mDEG { get; set; }
+        public int? WindDirMax80MDeg { get; set; }
 
         [JsonProperty("windSpeedMax80mKTS")]
-        public int? WindSpeedMax80mKTS { get; set; }
+        public int? WindSpeedMax80MKts { get; set; }
 
         [JsonProperty("windSpeedMax80mKPH")]
-        public int? WindSpeedMax80mKPH { get; set; }
+        public int? WindSpeedMax80MKph { get; set; }
 
         [JsonProperty("windSpeedMax80mMPH")]
-        public int? WindSpeedMax80mMPH { get; set; }
+        public int? WindSpeedMax80MMph { get; set; }
 
         [JsonProperty("windDirMin80m")]
-        public string WindDirMin80m { get; set; }
+        public string WindDirMin80M { get; set; }
 
         [JsonProperty("windDirMin80mDEG")]
-        public int? WindDirMin80mDEG { get; set; }
+        public int? WindDirMin80MDeg { get; set; }
 
         [JsonProperty("windSpeedMin80mKTS")]
-        public int? WindSpeedMin80mKTS { get; set; }
+        public int? WindSpeedMin80MKts { get; set; }
 
         [JsonProperty("windSpeedMin80mKPH")]
-        public int? WindSpeedMin80mKPH { get; set; }
+        public int? WindSpeedMin80MKph { get; set; }
 
         [JsonProperty("windSpeedMin80mMPH")]
-        public int? WindSpeedMin80mMPH { get; set; }
+        public int? WindSpeedMin80MMph { get; set; }
 
         [JsonProperty("sky")]
         public int? Sky { get; set; }
@@ -252,22 +252,22 @@ namespace WeatherForecastFetcher.AerisWeather
         public string Icon { get; set; }
 
         [JsonProperty("visibilityKM")]
-        public double? VisibilityKM { get; set; }
+        public double? VisibilityKm { get; set; }
 
         [JsonProperty("visibilityMI")]
-        public double? VisibilityMI { get; set; }
+        public double? VisibilityMi { get; set; }
 
         [JsonProperty("uvi")]
         public int? Uvi { get; set; }
 
         [JsonProperty("solradWM2")]
-        public double? SolradWM2 { get; set; }
+        public double? SolradWm2 { get; set; }
 
         [JsonProperty("solradMinWM2")]
-        public double? SolradMinWM2 { get; set; }
+        public double? SolradMinWm2 { get; set; }
 
         [JsonProperty("solradMaxWM2")]
-        public double? SolradMaxWM2 { get; set; }
+        public double? SolradMaxWm2 { get; set; }
 
         [JsonProperty("isDay")]
         public bool? IsDay { get; set; }
@@ -282,9 +282,9 @@ namespace WeatherForecastFetcher.AerisWeather
         public int? Sunset { get; set; }
 
         [JsonProperty("sunriseISO")]
-        public DateTime? SunriseISO { get; set; }
+        public DateTime? SunriseIso { get; set; }
 
         [JsonProperty("sunsetISO")]
-        public DateTime? SunsetISO { get; set; }
+        public DateTime? SunsetIso { get; set; }
     }
 }

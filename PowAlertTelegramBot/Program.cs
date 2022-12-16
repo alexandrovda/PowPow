@@ -8,7 +8,7 @@ namespace PowAlertTelegramBot
 {
     class Program
     {
-        static async Task Main(string[] args)
+        static async Task Main()
         {
             var container = ContainerFactory.ConfigureContainer();
             

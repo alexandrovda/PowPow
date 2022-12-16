@@ -1,9 +1,16 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Linq;
+using System.Threading.Tasks;
 using Core.Domain;
+using Infrastructure;
+using JetBrains.Annotations;
 using log4net;
+using Newtonsoft.Json;
+using PowAlertTelegramBot.Providers;
 using PowAlertTelegramBot.Services;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
+using Telegram.Bot.Types.ReplyMarkups;
 
 namespace PowAlertTelegramBot.Handlers
 {
@@ -13,6 +20,9 @@ namespace PowAlertTelegramBot.Handlers
         private readonly IPowderDayMessageProvider _powderDayMessageProvider;
         private readonly ILog _log;
         private readonly UserManager _userManager;
+        private readonly ForecastSiteLinkProvider _forecastSiteLinkProvider;
+        private readonly Settings _settings;
+
         private const string HelpMessage = 
 @"Привет! 
 
@@ -33,41 +43,89 @@ namespace PowAlertTelegramBot.Handlers
 Для добавления новых локаций можно связаться с автором по email snailonfuji@yandex.ru
 Также можно присылать свои замечания и пожелания.";
 
-        public UpdateHandler(LocationDescriptionProvider locationDescriptionProvider, IPowderDayMessageProvider powderDayMessageProvider, ILog log, UserManager userManager)
+        public UpdateHandler(LocationDescriptionProvider locationDescriptionProvider, IPowderDayMessageProvider powderDayMessageProvider, ILog log, UserManager userManager, ForecastSiteLinkProvider forecastSiteLinkProvider, Settings settings)
         {
             _locationDescriptionProvider = locationDescriptionProvider;
             _powderDayMessageProvider = powderDayMessageProvider;
             _log = log;
             _userManager = userManager;
+            _forecastSiteLinkProvider = forecastSiteLinkProvider;
+            _settings = settings;
         }
 
-        public async Task<string> HandleUpdate(Update update)
+        public async Task<Response[]> HandleUpdate([NotNull]Update update)
         {
-            var chat = update.Message.Chat;
-            await _userManager.AddUser(chat); //adding all users
-            
-            if (update.Type != UpdateType.Message || update.Message == null)
+            switch (update.Type)
             {
-                _log.Info($"Recieved update with type [{update.Type}]");
-                return null;
+                case UpdateType.Message:
+                {
+                    var chat = update.Message.Chat;
+                    await _userManager.AddUser(chat); //adding all users
+
+                    if (update.Message == null)
+                    {
+                        _log.Info($"Recieved update type [{UpdateType.Message}] with empty message");
+                        return null;
+                    }
+
+                    var messageText = update.Message.Text;
+                    _log.Info(
+                        $"Recieved message with text [{messageText}] from [{chat.Id}:{chat.Username}|{chat.FirstName}|{chat.LastName}]");
+
+                    var responses = messageText switch
+                    {
+                        TelegramCommands.Locations => new [] {await _locationDescriptionProvider.GetLocations()},
+                        TelegramCommands.Forecast => await _powderDayMessageProvider
+                            .GetPowderDaysMessage(_settings.Snow.DesiredSnowCm, true), //todo do not send notification if forecast was requested before
+                        TelegramCommands.Subscribe => new [] {await _userManager.SetUserSubscription(chat, true)},
+                        TelegramCommands.Unsubscribe => new [] {await _userManager.SetUserSubscription(chat, false)},
+                        TelegramCommands.Start => new [] {new Response {Message = HelpMessage}},
+                        TelegramCommands.Help => new [] {new Response {Message = HelpMessage}},
+                        _ => new [] {new Response
+                            {Message = "Неизвестная команда. Используй /help, чтобы ознакомиться с командами."}}
+                    };
+
+                    return responses;
+                }
+                case UpdateType.CallbackQuery:
+                {
+                    var chat = update.CallbackQuery.Message.Chat;
+                    _log.Info(
+                        $"Recieved message with CallbackData [{update.CallbackQuery.Data}] from [{chat.Id}:{chat.Username}|{chat.FirstName}|{chat.LastName}]");
+                    
+                    var data = JsonConvert.DeserializeObject<CallbackData>(update.CallbackQuery.Data);
+                    switch (data.CallbackRoute)
+                    {
+                        case CallbackRoute.GetLocationStuff:
+                        {
+                            var locationId = data.EntityId;
+                            var location = await _locationDescriptionProvider.GetLocationLinkWithName(locationId);
+                            var map = InlineKeyboardButton.WithUrl("🗺️Карта", location.url);
+
+                            var forecastButtons = (await _forecastSiteLinkProvider.GetLinks(locationId))
+                                .Select(l => InlineKeyboardButton.WithUrl(l.name, l.url));
+
+                            var forecastHistoryButton = new InlineKeyboardButton("📈История прогнозов")
+                            {
+                                CallbackData = JsonConvert.SerializeObject(new CallbackData
+                                    {CallbackRoute = CallbackRoute.GetLocationForecastHistory, EntityId = locationId})
+                            };
+                            return new [] {new Response{Message = $"🏔{location.name}🏔", Keyboard = new InlineKeyboardMarkup(new []
+                            {
+                                new[] {map}, 
+                                forecastButtons.ToArray(),
+                                new [] {forecastHistoryButton}
+                            })}};
+                        }
+                        case CallbackRoute.GetLocationForecastHistory:
+                            return new [] {await _powderDayMessageProvider.GetLocationForecastsHistory(data.EntityId, 5, 5)};
+                        default:
+                            throw new ArgumentOutOfRangeException();
+                    }
+                }
+                default:
+                    return null;
             }
-
-            var messageText = update.Message.Text;
-            _log.Info(
-                $"Recieved message with text [{messageText}] from [{chat.Id}:{chat.Username}_{chat.FirstName}_{chat.LastName}]");
-
-            var response = messageText switch
-            {
-                TelegramCommands.Locations => await _locationDescriptionProvider.GetLocations(),
-                TelegramCommands.Forecast => await _powderDayMessageProvider.GetPowderDaysMessage(1, true), //todo do not send notification if forecast was requested before
-                TelegramCommands.Subscribe => await _userManager.SetUserSubscription(chat, true),
-                TelegramCommands.Unsubscribe => await _userManager.SetUserSubscription(chat, false),
-                TelegramCommands.Start => HelpMessage,
-                TelegramCommands.Help => HelpMessage,
-                _ => "Неизвестная команда. Используй /help, чтобы ознакомиться с командами."
-            };
-
-            return response;
         }
     }
 }

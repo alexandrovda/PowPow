@@ -10,22 +10,20 @@ namespace Core.Storage
 {
     public class MongoWeatherStorage : IWeatherStorage
     {
-        private readonly IMongoClient _mongoClient;
-        private readonly string _dataBaseName;
         private readonly IMongoDatabase _database; //todo use  MongoStorage<Forecast>
 
         public MongoWeatherStorage(string connectionString, string dataBaseName)
         {
-            _dataBaseName = dataBaseName;
-            _mongoClient = new MongoClient(connectionString);
-            _database = _mongoClient.GetDatabase(_dataBaseName);
+            IMongoClient mongoClient = new MongoClient(connectionString);
+            _database = mongoClient.GetDatabase(dataBaseName);
         }
 
-        public Task<List<Forecast>> GetForecastsForLocation(Location location, DateTime? obtainedAt = null)
+        public async Task<Forecast> GetForecastsForLocation(string locationId, DateTime? obtainedAt = null)
         {
-            return _database.GetCollection<Forecast>("forecast")
-                .Find(forecast => forecast.LocationId == location.Id && (!obtainedAt.HasValue || forecast.ObtainedAt == obtainedAt))
+            var forecastsForLocation = await _database.GetCollection<Forecast>("forecast")
+                .Find(forecast => forecast.LocationId == locationId && (!obtainedAt.HasValue || forecast.ObtainedAt == obtainedAt))
                 .ToListAsync();
+            return forecastsForLocation.FirstOrDefault();
         }
         
         public Task<List<Forecast>> GetForecasts(DateTime obtainedAt)

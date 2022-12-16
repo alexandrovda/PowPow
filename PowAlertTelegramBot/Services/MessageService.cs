@@ -19,17 +19,24 @@ namespace PowAlertTelegramBot.Services
             _telegramBotClient = telegramBotClient;
         }
 
-        public async Task SendTextMessage(string message, long chatId, CancellationToken cancellationToken)
+        public async Task SendTextMessage(Response[] responses, long chatId, CancellationToken cancellationToken)
         {
-            var markdownMessage = EscapeMarkDown2ReservedSymbols(message);
-            var messageBlocks = SplitByMaxMessageLength(markdownMessage).ToList();
-            
-            foreach (var block in messageBlocks)
+            foreach (var response in responses)
             {
-                await _telegramBotClient.SendTextMessageAsync(chatId, block, ParseMode, cancellationToken: cancellationToken);
+                var markdownMessage = EscapeMarkDown2ReservedSymbols(response.Message);
+                var messageBlocks = SplitByMaxMessageLength(markdownMessage).ToList();
+
+                foreach (var block in messageBlocks)
+                {
+                    await _telegramBotClient.SendTextMessageAsync(chatId,
+                        block,
+                        ParseMode,
+                        replyMarkup: response.Keyboard,
+                        cancellationToken: cancellationToken);
+                }
             }
         }
-        
+
         private static IEnumerable<string> SplitByMaxMessageLength(string message)
         {
             if (string.IsNullOrEmpty(message) || message.Length <= MaxMessageLength)
@@ -47,7 +54,7 @@ namespace PowAlertTelegramBot.Services
                     yield return block;
                     yield break;
                 }
-                lastNewLine = block.LastIndexOf(Environment.NewLine);
+                lastNewLine = block.LastIndexOf(Environment.NewLine, StringComparison.Ordinal);
                 if (lastNewLine == -1)
                 {
                     yield return block;

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using log4net;
@@ -34,7 +35,7 @@ namespace PowAlertTelegramBot.Services
         public void StartHandlingMessages()
         {
             _log.Info("Starting Telegram bot!");
-            var receiverOptions = new ReceiverOptions { AllowedUpdates = new[] { UpdateType.Message } };
+            var receiverOptions = new ReceiverOptions { AllowedUpdates = new[] { UpdateType.Message, UpdateType.CallbackQuery } };
             _telegramBotClient.StartReceiving(HandleUpdate, _errorHandler.HandleError, receiverOptions);
             _log.Info("Bot is running!");
 
@@ -48,29 +49,47 @@ namespace PowAlertTelegramBot.Services
         private async Task HandleUpdate(ITelegramBotClient client, Update update,
             CancellationToken cancellationToken)
         {
+            var chatIdResult = TryGetChatId(update, out var chatId);
+            if(!chatIdResult)
+                return;
+
             try
             {
-                var message = await _updateHandler.HandleUpdate(update);
-                if (string.IsNullOrEmpty(message))
+                var responses = await _updateHandler.HandleUpdate(update);
+                if (responses.Any(r => string.IsNullOrEmpty(r.Message)))
                 {
                     _log.Error("Hmmm, empty message to responde");
-                    message = ErrorMessage;
+                    responses = new [] {new Response {Message = ErrorMessage}};
                 }
 
-                await _messageService.SendTextMessage(message, update.Message.Chat.Id, cancellationToken);
+                await _messageService.SendTextMessage(responses, chatId.Value, cancellationToken);
             }
             catch (Exception e)
             {
                 _log.Error(e);
-                await _messageService.SendTextMessage(ErrorMessage, update.Message.Chat.Id, cancellationToken);
+                await _messageService.SendTextMessage(new [] {new Response {Message = ErrorMessage}}, chatId.Value, cancellationToken);
             }
+        }
+
+        private bool TryGetChatId(Update update, out long? chatId)
+        {
+            chatId = update.Type switch
+            {
+                UpdateType.Message => update.Message.Chat.Id,
+                UpdateType.CallbackQuery => update.CallbackQuery.Message.Chat.Id,
+                _ => null
+            };
+            if (chatId != null) 
+                return true;
+            
+            _log.Error($"Unknown UpdateType [{update.Type}]");
+            return false;
         }
 
         private async Task NotificationLoop(ILog log, CancellationToken cancellationToken)
         {
             while (true)
             {
-                //log.Info("Notification loop iteration running");
                 try
                 {
                     await _notificationService.NotifyUsers(cancellationToken);
@@ -82,6 +101,7 @@ namespace PowAlertTelegramBot.Services
 
                 await Task.Delay(TimeSpan.FromMinutes(20), cancellationToken);
             }
+            // ReSharper disable once FunctionNeverReturns
         }
     }
 }

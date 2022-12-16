@@ -4,9 +4,8 @@ using System.Linq;
 using System.Threading.Tasks;
 using Core.Domain;
 using Core.Storage;
-using Domain.Domain;
 
-namespace PowAlertTelegramBot.Services
+namespace PowAlertTelegramBot.Providers
 {
     public class ForecastSiteLinkProvider
     {
@@ -19,10 +18,10 @@ namespace PowAlertTelegramBot.Services
             _forecastTemplatesStorage = forecastTemplatesStorage;
         }
 
-        public async Task<IEnumerable<string>> GetLinks(string locationId)
+        public async Task<IEnumerable<(string name, string url)>> GetLinks(string locationId)
         {
             var location = await _locationStorage.GetItem(locationId);
-            var result= new List<string>();
+            var result= new List<(string name, string url)>();
             var settlementLinks = location.ForecastLinks?.Select(GetForecastLink);
             var coordinatesLinks = await GetCoordinatesLinks(location);
             if (settlementLinks!=null)
@@ -37,16 +36,16 @@ namespace PowAlertTelegramBot.Services
             return result;
         }
 
-        private async Task<IEnumerable<string>> GetCoordinatesLinks(Location location)
+        private async Task<IEnumerable<(string name, string url)>> GetCoordinatesLinks(Location location)
         {
             var urlTemplatesList = await _forecastTemplatesStorage.GetAllItems();
 
-            return urlTemplatesList.Select(template =>$"[{template.Name}]({string.Format(template.UrlTemplate, location.Latitude.ToString(CultureInfo.InvariantCulture), location.Longitude.ToString(CultureInfo.InvariantCulture))})");
+            return urlTemplatesList.Select(template =>(template.Name, $"{string.Format(template.UrlTemplate, location.Latitude.ToString(CultureInfo.InvariantCulture), location.Longitude.ToString(CultureInfo.InvariantCulture))}"));
         }
 
-        private string GetForecastLink(ForecastLink forecastLink)
+        private (string name, string url) GetForecastLink(ForecastLink forecastLink)
         {
-            return $"[{forecastLink.MeteoProviderName}]({forecastLink.Link})";
+            return (forecastLink.MeteoProviderName, $"{forecastLink.Link}");
         }
     }
 }

@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Domain.Storage
+namespace Core.Storage
 {
     public class CollectionNameAttribute : Attribute
     {
