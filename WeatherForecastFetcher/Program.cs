@@ -39,7 +39,7 @@ namespace WeatherForecastFetcher
                             .All(id => id != location.Id))
                         .ToArray();
 
-                    Log.Info($"Will get forecats for [{locationsToGetForecastToday.Count()}] location(s)");
+                    Log.Info($"Will get forecats for [{locationsToGetForecastToday.Length}] location(s)");
 
                     var todayGotForecasts = locationsToGetForecastToday.Select(async location =>
                     {

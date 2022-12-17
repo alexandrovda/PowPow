@@ -99,10 +99,10 @@ namespace WeatherForecastFetcher.AerisWeather
         public int? Pop { get; set; }
 
         [JsonProperty("precipMM")]
-        public double? PrecipMm { get; set; }
+        public decimal? PrecipMm { get; set; }
 
         [JsonProperty("precipIN")]
-        public double? PrecipIn { get; set; }
+        public decimal? PrecipIn { get; set; }
 
         [JsonProperty("iceaccum")]
         public int? Iceaccum { get; set; }
@@ -114,16 +114,16 @@ namespace WeatherForecastFetcher.AerisWeather
         public int? IceaccumIn { get; set; }
 
         [JsonProperty("snowCM")]
-        public double? SnowCm { get; set; }
+        public decimal? SnowCm { get; set; }
 
         [JsonProperty("snowIN")]
-        public double? SnowIn { get; set; }
+        public decimal? SnowIn { get; set; }
 
         [JsonProperty("pressureMB")]
         public int? PressureMb { get; set; }
 
         [JsonProperty("pressureIN")]
-        public double? PressureIn { get; set; }
+        public decimal? PressureIn { get; set; }
 
         [JsonProperty("windDir")]
         public string WindDir { get; set; }
@@ -252,22 +252,22 @@ namespace WeatherForecastFetcher.AerisWeather
         public string Icon { get; set; }
 
         [JsonProperty("visibilityKM")]
-        public double? VisibilityKm { get; set; }
+        public decimal? VisibilityKm { get; set; }
 
         [JsonProperty("visibilityMI")]
-        public double? VisibilityMi { get; set; }
+        public decimal? VisibilityMi { get; set; }
 
         [JsonProperty("uvi")]
         public int? Uvi { get; set; }
 
         [JsonProperty("solradWM2")]
-        public double? SolradWm2 { get; set; }
+        public decimal? SolradWm2 { get; set; }
 
         [JsonProperty("solradMinWM2")]
-        public double? SolradMinWm2 { get; set; }
+        public decimal? SolradMinWm2 { get; set; }
 
         [JsonProperty("solradMaxWM2")]
-        public double? SolradMaxWm2 { get; set; }
+        public decimal? SolradMaxWm2 { get; set; }
 
         [JsonProperty("isDay")]
         public bool? IsDay { get; set; }

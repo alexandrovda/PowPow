@@ -118,7 +118,7 @@ namespace PowAlertTelegramBot.Handlers
                             })}};
                         }
                         case CallbackRoute.GetLocationForecastHistory:
-                            return new [] {await _powderDayMessageProvider.GetLocationForecastsHistory(data.EntityId, 5, 5)};
+                            return new [] {await _powderDayMessageProvider.GetLocationForecastsHistory(data.EntityId, _settings.Snow.DesiredSnowCm, 5)};
                         default:
                             throw new ArgumentOutOfRangeException();
                     }

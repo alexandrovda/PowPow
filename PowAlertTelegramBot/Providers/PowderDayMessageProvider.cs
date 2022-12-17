@@ -12,8 +12,8 @@ namespace PowAlertTelegramBot.Providers
 {
     public interface IPowderDayMessageProvider
     {
-        Task<Response[]> GetPowderDaysMessage(double? desiredSnowCm, bool withNoSnowMessage = false);
-        Task<Response> GetLocationForecastsHistory(string locationId, double? desiredSnowCm, int fromDaysBack);
+        Task<Response[]> GetPowderDaysMessage(decimal? desiredSnowCm, bool withNoSnowMessage = false);
+        Task<Response> GetLocationForecastsHistory(string locationId, decimal? desiredSnowCm, int fromDaysBack);
     }
     class PowderDayMessageProvider : IPowderDayMessageProvider
     {
@@ -30,7 +30,7 @@ namespace PowAlertTelegramBot.Providers
             _locationStorage = locationStorage;
         }
 
-        public async Task<Response[]> GetPowderDaysMessage(double? desiredSnowCm, bool withNoSnowMessage = false)
+        public async Task<Response[]> GetPowderDaysMessage(decimal? desiredSnowCm, bool withNoSnowMessage = false)
         {
             var result = new List<Response>();
             var obtainedAt = DateTime.Now.Date.AddDays(0);
@@ -41,7 +41,8 @@ namespace PowAlertTelegramBot.Providers
                 return new [] {new Response{Message = "Сегодня прогноз еще не получили, попробуй позже.."}}; //todo not for notification
             }
 
-            foreach (var forecast in forecasts)
+            result.Add(new Response{Message = "Прогноз снегопадов в порядке уменьшения выпадающего снега ❄ ❄ ❄"});
+            foreach (var forecast in forecasts.OrderByDescending(f => f.Periods.Sum(p => p.SnowCM)))
             {
                 var stringBuilder = new StringBuilder();
                 var location = await _locationStorage.GetItem(forecast.LocationId);
@@ -52,7 +53,7 @@ namespace PowAlertTelegramBot.Providers
 
                 foreach (var powderDay in powderDays)
                 {
-                    stringBuilder.AppendLine($"{powderDay.Date:dd-MMM-yy [ddd]} ❄️ подсыплет ❄️ {powderDay.SnowCM:00} см"); //todo snow higher then 1m
+                    stringBuilder.AppendLine($"`{powderDay.Date:ddMMMyy[ddd]}` ❄️ подсыплет ❄️ {powderDay.SnowCM:00} см"); //todo snow higher then 1m
                 }
                 result.Add(new Response
                 {
@@ -69,8 +70,9 @@ namespace PowAlertTelegramBot.Providers
             return result.ToArray();
         }
 
-        public Task<Response> GetLocationForecastsHistory(string locationId, double? desiredSnowCm, int fromDaysBack)
+        public async Task<Response> GetLocationForecastsHistory(string locationId, decimal? desiredSnowCm, int fromDaysBack)
         {
+            var location = await _locationStorage.GetItem(locationId);
             var range = Enumerable.Range(0, fromDaysBack);
             var forecastHistoryTasks = range.Select(async i =>
                 await _weatherStorage.GetForecastsForLocation(locationId, DateTime.Now.Date.Subtract(TimeSpan.FromDays(i))));
@@ -79,13 +81,46 @@ namespace PowAlertTelegramBot.Providers
 
             var datesForecastHistory = forecastHistory
                 .Where(f => f != null)
-                .SelectMany(h => h.Periods.Select(p => (h.ObtainedAt, p.Date, p.SnowCM)))
-                .Where(x => x.SnowCM >= desiredSnowCm)
+                .SelectMany(h => h.Periods
+                    .Where(p => p.Date >= DateTime.Now.Date)
+                    .Select(p => (h.ObtainedAt, p.Date, p.SnowCM)))
                 .GroupBy(x => x.Date)
                 .OrderBy(x => x.Key)
-                .Select(x => $"{x.Key:dd-MMM-yy [ddd]}:  {string.Join("❄",x.OrderBy(f => f.ObtainedAt).Select(f => $"{f.SnowCM:00} см"))}");
+                .Where(x => x.Max(a => a.SnowCM) >= desiredSnowCm)
+                .Select(x => $"`{x.Key:ddMMMyy[ddd]}`: {GetHistoryGraph(x.ToArray(), desiredSnowCm)}")
+                .ToArray();
 
-            return Task.FromResult(new Response {Message = $"Динамика изменения прогноза на дату: \r\n{string.Join("\n", datesForecastHistory)}"});
+            return new Response {Message = $"\\[{location.Name}\\] Динамика изменения прогноза снегопада\\(см\\) за последние {fromDaysBack} дней на дату: \r\n{string.Join("\n", datesForecastHistory)}"};
+        }
+
+        private static string GetHistoryGraph(IEnumerable<(DateTime ObtainedAt, DateTime Date, decimal? SnowCM)> data,
+            decimal? desiredSnowCm)
+        {
+            string GetValue(decimal? snow)
+            {
+                return snow >= desiredSnowCm ? $"{snow:00}" : $"\\_\\_";  
+            }
+            
+            var snowArray = data.OrderBy(d => d.ObtainedAt).Select(d => d.SnowCM).ToArray();
+            
+            var stringBuilder = new StringBuilder();
+            
+            for (var i = 0; i < snowArray.Length-1; i++)
+            {
+                stringBuilder.Append($"{GetValue(snowArray[i])}");
+
+                if (snowArray[i] < desiredSnowCm && snowArray[i + 1] < desiredSnowCm)
+                {
+                    stringBuilder.Append(" → ");
+                }
+                else
+                {
+                    stringBuilder.Append((int)snowArray[i] < (int)snowArray[i + 1] ? " ↑ " : (int)snowArray[i] == (int)snowArray[i + 1] ? " → " : " ↓ ");
+                }
+            }
+            stringBuilder.Append($"{GetValue(snowArray.Last())}");
+
+            return stringBuilder.ToString();
         }
     }
 }

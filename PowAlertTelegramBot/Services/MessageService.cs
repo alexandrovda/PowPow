@@ -24,16 +24,12 @@ namespace PowAlertTelegramBot.Services
             foreach (var response in responses)
             {
                 var markdownMessage = EscapeMarkDown2ReservedSymbols(response.Message);
-                var messageBlocks = SplitByMaxMessageLength(markdownMessage).ToList();
-
-                foreach (var block in messageBlocks)
-                {
-                    await _telegramBotClient.SendTextMessageAsync(chatId,
-                        block,
-                        ParseMode,
-                        replyMarkup: response.Keyboard,
-                        cancellationToken: cancellationToken);
-                }
+                
+                await _telegramBotClient.SendTextMessageAsync(chatId,
+                    markdownMessage,
+                    ParseMode,
+                    replyMarkup: response.Keyboard,
+                    cancellationToken: cancellationToken);
             }
         }
 
@@ -74,7 +70,7 @@ namespace PowAlertTelegramBot.Services
                 .Replace("|", "\\|")
                 //.Replace("(", "\\(")
                 //.Replace(")", "\\)")
-                .Replace("=", "\\=");//todo
+                .Replace("=", "\\="); //todo
         }
     }
 }
