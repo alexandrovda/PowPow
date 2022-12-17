@@ -87,10 +87,10 @@ namespace PowAlertTelegramBot.Providers
                 .GroupBy(x => x.Date)
                 .OrderBy(x => x.Key)
                 .Where(x => x.Max(a => a.SnowCM) >= desiredSnowCm)
-                .Select(x => $"`{x.Key:ddMMMyy[ddd]}`: {GetHistoryGraph(x.ToArray(), desiredSnowCm)}")
+                .Select(x => $"`{x.Key:ddMMMyy[ddd]}: {GetHistoryGraph(x.ToArray(), desiredSnowCm)}`")
                 .ToArray();
 
-            return new Response {Message = $"\\[{location.Name}\\] Динамика изменения прогноза снегопада\\(см\\) за последние {fromDaysBack} дней на дату: \r\n{string.Join("\n", datesForecastHistory)}"};
+            return new Response {Message = $"\\[🏔{location.Name}🏔\\] Динамика изменения прогноза снегопада\\(см\\) за последние {fromDaysBack} дней на дату: \r\n{string.Join("\n", datesForecastHistory)}"};
         }
 
         private static string GetHistoryGraph(IEnumerable<(DateTime ObtainedAt, DateTime Date, decimal? SnowCM)> data,
