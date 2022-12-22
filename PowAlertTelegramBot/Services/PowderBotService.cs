@@ -56,6 +56,8 @@ namespace PowAlertTelegramBot.Services
             try
             {
                 var responses = await _updateHandler.HandleUpdate(update);
+                if(responses == null)
+                    return;
                 if (responses.Any(r => string.IsNullOrEmpty(r.Message)))
                 {
                     _log.Error("Hmmm, empty message to responde");

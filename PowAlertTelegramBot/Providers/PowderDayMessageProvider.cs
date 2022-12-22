@@ -7,6 +7,7 @@ using Core.Domain;
 using Core.Storage;
 using log4net;
 using PowAlertTelegramBot.Services;
+using Telegram.Bot.Types.ReplyMarkups;
 
 namespace PowAlertTelegramBot.Providers
 {
@@ -41,27 +42,33 @@ namespace PowAlertTelegramBot.Providers
                 return new [] {new Response{Message = "Сегодня прогноз еще не получили, попробуй позже.."}}; //todo not for notification
             }
 
-            result.Add(new Response{Message = "Прогноз снегопадов в порядке уменьшения выпадающего снега ❄ ❄ ❄"});
-            foreach (var forecast in forecasts.OrderByDescending(f => f.Periods.Sum(p => p.SnowCM)))
-            {
-                var stringBuilder = new StringBuilder();
-                var location = await _locationStorage.GetItem(forecast.LocationId);
-                stringBuilder.AppendLine($"🏔{location.Name}🏔");
-                var powderDays = forecast.Periods.Where(period => period.SnowCM >= desiredSnowCm).ToArray();
-                if(powderDays.Length == 0)
-                    continue;
+            var buttons = forecasts
+                .Where(f => f.Periods.Any(period => period.SnowCM >= desiredSnowCm))
+                .OrderByDescending(f => f.Periods.Sum(p => p.SnowCM))
+                .Select(async f =>
+                {
+                    var location = await _locationStorage.GetItem(f.LocationId);
+                    var header = await _locationDescriptionProvider.GetLocationButton(location.Id, $"🏔{location.Name}🏔");
 
-                foreach (var powderDay in powderDays)
-                {
-                    stringBuilder.AppendLine($"`{powderDay.Date:ddMMMyy[ddd]}` ❄️ подсыплет ❄️ {powderDay.SnowCM:00} см"); //todo snow higher then 1m
-                }
-                result.Add(new Response
-                {
-                    Message = stringBuilder.ToString(), 
-                    Keyboard = await _locationDescriptionProvider.GetLocationButton(location.Id, $"{location.Name} . . .")
+                    var datesRow1 = new List<string> (f.Periods.Take(5).Select(p => $"{p.Date.Date:dd.MM}")).Prepend("📅");
+                    var snowRow1 = new List<string> (f.Periods.Take(5).Select(p => $"{(int)p.SnowCM}")).Prepend("❄");
+                    var datesRow2 = new List<string> (f.Periods.Skip(5).Take(5).Select(p => $"{p.Date.Date:dd.MM}")).Prepend("📅");
+                    var snowRow2 = new List<string> (f.Periods.Skip(5).Take(5).Select(p => $"{(int)p.SnowCM}")).Prepend("❄");
+                    var rows = new List<InlineKeyboardButton[]>
+                    {
+                        new[] {header},
+                        datesRow1.Select(d => new InlineKeyboardButton(d){CallbackData = "#"}).ToArray(),
+                        snowRow1.Select(d => new InlineKeyboardButton(d){CallbackData = "#"}).ToArray(),
+                        datesRow2.Select(d => new InlineKeyboardButton(d){CallbackData = "#"}).ToArray(),
+                        snowRow2.Select(d => new InlineKeyboardButton(d){CallbackData = "#"}).ToArray()
+                    };
+                    return rows;
                 });
-            }
-
+            result.Add(new Response
+            {
+                Message = "Прогноз снегопадов в порядке уменьшения количества выпадающего снега:",
+                Keyboard = new InlineKeyboardMarkup(buttons.SelectMany(b => b.Result))
+            });
             if (withNoSnowMessage && !result.Any())
             {
                 return new [] {new Response{Message = "Снега пока не обещают, но вы держитесь!"}};

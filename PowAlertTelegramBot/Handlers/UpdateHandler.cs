@@ -34,7 +34,7 @@ namespace PowAlertTelegramBot.Handlers
 Команда /subscribe позволяет подписаться на уведомления о снегопадах. 
 Если в течении следующих 14 дней где-то обещают выпадение более 7 см снега за день, то бот пришлет оповещение.
 
-Команда /forecast покажет прогноз на 14 дней для всех локаций.
+Команда /forecast покажет прогноз для всех локаций.
 
 Команда /unsubscribe отпишет от рассылки.
 
@@ -92,7 +92,9 @@ namespace PowAlertTelegramBot.Handlers
                     var chat = update.CallbackQuery.Message.Chat;
                     _log.Info(
                         $"Recieved message with CallbackData [{update.CallbackQuery.Data}] from [{chat.Id}:{chat.Username}|{chat.FirstName}|{chat.LastName}]");
-                    
+
+                    if (update.CallbackQuery.Data == "#")
+                        return null;
                     var data = JsonConvert.DeserializeObject<CallbackData>(update.CallbackQuery.Data);
                     switch (data.CallbackRoute)
                     {
