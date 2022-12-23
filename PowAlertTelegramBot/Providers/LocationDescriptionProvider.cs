@@ -39,8 +39,8 @@ namespace PowAlertTelegramBot.Providers
                 CallbackData = JsonConvert.SerializeObject(
                     new CallbackData
                     {
-                        CallbackRoute = CallbackRoute.GetLocationStuff,
-                        EntityId = location.Id
+                        R = CallbackRoute.GetLocationStuff,
+                        Id = location.Id
                     })
             };
         }
@@ -60,6 +60,14 @@ namespace PowAlertTelegramBot.Providers
         private static string GetLocationLink(Location location)
         {
             return $"https://opentopomap.ru/#map=14/{location.Latitude.ToString(CultureInfo.InvariantCulture)}/{location.Longitude.ToString(CultureInfo.InvariantCulture)}";
+        }
+    }
+
+    public static class LocationHelper
+    {
+        public static string GetWindyLink(this Location location)
+        {
+            return $"https://www.windy.com/-Snow-depth-snowcover?snowcover,{location.Latitude.ToString(CultureInfo.InvariantCulture)},{location.Longitude.ToString(CultureInfo.InvariantCulture)},11";
         }
     }
 }

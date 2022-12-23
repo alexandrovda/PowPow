@@ -2,6 +2,7 @@
 using System.Linq;
 using System.Threading.Tasks;
 using Core.Domain;
+using Core.Storage;
 using Infrastructure;
 using JetBrains.Annotations;
 using log4net;
@@ -22,6 +23,7 @@ namespace PowAlertTelegramBot.Handlers
         private readonly UserManager _userManager;
         private readonly ForecastSiteLinkProvider _forecastSiteLinkProvider;
         private readonly Settings _settings;
+        private readonly MongoStorage<Core.Domain.Location> _locationStorage;
 
         private const string HelpMessage = 
 @"Привет! 
@@ -43,7 +45,7 @@ namespace PowAlertTelegramBot.Handlers
 Для добавления новых локаций можно связаться с автором по email snailonfuji@yandex.ru
 Также можно присылать свои замечания и пожелания.";
 
-        public UpdateHandler(LocationDescriptionProvider locationDescriptionProvider, IPowderDayMessageProvider powderDayMessageProvider, ILog log, UserManager userManager, ForecastSiteLinkProvider forecastSiteLinkProvider, Settings settings)
+        public UpdateHandler(LocationDescriptionProvider locationDescriptionProvider, IPowderDayMessageProvider powderDayMessageProvider, ILog log, UserManager userManager, ForecastSiteLinkProvider forecastSiteLinkProvider, Settings settings, MongoStorage<Core.Domain.Location> locationStorage)
         {
             _locationDescriptionProvider = locationDescriptionProvider;
             _powderDayMessageProvider = powderDayMessageProvider;
@@ -51,6 +53,7 @@ namespace PowAlertTelegramBot.Handlers
             _userManager = userManager;
             _forecastSiteLinkProvider = forecastSiteLinkProvider;
             _settings = settings;
+            _locationStorage = locationStorage;
         }
 
         public async Task<Response[]> HandleUpdate([NotNull]Update update)
@@ -96,31 +99,42 @@ namespace PowAlertTelegramBot.Handlers
                     if (update.CallbackQuery.Data == "#")
                         return null;
                     var data = JsonConvert.DeserializeObject<CallbackData>(update.CallbackQuery.Data);
-                    switch (data.CallbackRoute)
+                    switch (data.R)
                     {
                         case CallbackRoute.GetLocationStuff:
                         {
-                            var locationId = data.EntityId;
-                            var location = await _locationDescriptionProvider.GetLocationLinkWithName(locationId);
-                            var map = InlineKeyboardButton.WithUrl("🗺️Карта", location.url);
+                            var locationId = data.Id;
+                            var location = await _locationStorage.GetItem(locationId);
+                            var loc = await _locationDescriptionProvider.GetLocationLinkWithName(locationId);
+                            var map = InlineKeyboardButton.WithUrl("🗺️ Карта", loc.url);
+                            var windy = InlineKeyboardButton.WithUrl("❄ Windy (глубина снега)",
+                                location.GetWindyLink());
 
                             var forecastButtons = (await _forecastSiteLinkProvider.GetLinks(locationId))
                                 .Select(l => InlineKeyboardButton.WithUrl(l.name, l.url));
 
-                            var forecastHistoryButton = new InlineKeyboardButton("📈История прогнозов")
+                            var forecastHistoryButton = new InlineKeyboardButton("📈 История прогнозов")
                             {
                                 CallbackData = JsonConvert.SerializeObject(new CallbackData
-                                    {CallbackRoute = CallbackRoute.GetLocationForecastHistory, EntityId = locationId})
+                                    {R = CallbackRoute.GetLocationForecastHistory, Id = locationId})
                             };
-                            return new [] {new Response{Message = $"🏔{location.name}🏔", Keyboard = new InlineKeyboardMarkup(new []
+                            return new[]
                             {
-                                new[] {map}, 
-                                forecastButtons.ToArray(),
-                                new [] {forecastHistoryButton}
-                            })}};
+                                new Response
+                                {
+                                    Message = $"🏔{loc.name}🏔", Keyboard = new InlineKeyboardMarkup(new[]
+                                    {
+                                        new[] {map, windy},
+                                        forecastButtons.ToArray(),
+                                        new[] {forecastHistoryButton}
+                                    })
+                                }
+                            };
                         }
                         case CallbackRoute.GetLocationForecastHistory:
-                            return new [] {await _powderDayMessageProvider.GetLocationForecastsHistory(data.EntityId, _settings.Snow.DesiredSnowCm, 5)};
+                            return new [] {await _powderDayMessageProvider.GetLocationForecastsHistory(data.Id, _settings.Snow.DesiredSnowCm, 5)};
+                        case CallbackRoute.GetLocationDateForecastHistory:
+                            return new [] {await _powderDayMessageProvider.GetLocationForecastsHistory(data.Id, _settings.Snow.DesiredSnowCm, data.DT.Value, 5)};
                         default:
                             throw new ArgumentOutOfRangeException();
                     }

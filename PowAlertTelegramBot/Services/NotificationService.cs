@@ -44,7 +44,7 @@ namespace PowAlertTelegramBot.Services
             if (response.Any())
             {
                 notify = true;
-                result.Add(new Response{Message = Unsubscribe});
+                //result.Add(new Response{Message = Unsubscribe});
             }
             if(!notify)
                 return;

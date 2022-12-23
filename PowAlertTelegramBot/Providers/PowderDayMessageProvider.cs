@@ -6,6 +6,8 @@ using System.Threading.Tasks;
 using Core.Domain;
 using Core.Storage;
 using log4net;
+using Newtonsoft.Json;
+using PowAlertTelegramBot.Handlers;
 using PowAlertTelegramBot.Services;
 using Telegram.Bot.Types.ReplyMarkups;
 
@@ -15,6 +17,7 @@ namespace PowAlertTelegramBot.Providers
     {
         Task<Response[]> GetPowderDaysMessage(decimal? desiredSnowCm, bool withNoSnowMessage = false);
         Task<Response> GetLocationForecastsHistory(string locationId, decimal? desiredSnowCm, int fromDaysBack);
+        Task<Response> GetLocationForecastsHistory(string locationId, decimal? desiredSnowCm, DateTime forDate, int fromDaysBack);
     }
     class PowderDayMessageProvider : IPowderDayMessageProvider
     {
@@ -34,7 +37,7 @@ namespace PowAlertTelegramBot.Providers
         public async Task<Response[]> GetPowderDaysMessage(decimal? desiredSnowCm, bool withNoSnowMessage = false)
         {
             var result = new List<Response>();
-            var obtainedAt = DateTime.Now.Date.AddDays(0);
+            var obtainedAt = DateTime.Now.Date;
             var forecasts = await _weatherStorage.GetForecasts(obtainedAt); 
             _log.Info($"At [{obtainedAt}] we had [{forecasts.Count}] forecasts");
             if (forecasts.Count == 0)
@@ -50,24 +53,42 @@ namespace PowAlertTelegramBot.Providers
                     var location = await _locationStorage.GetItem(f.LocationId);
                     var header = await _locationDescriptionProvider.GetLocationButton(location.Id, $"🏔{location.Name}🏔");
 
-                    var datesRow1 = new List<string> (f.Periods.Take(5).Select(p => $"{p.Date.Date:dd.MM}")).Prepend("📅");
-                    var snowRow1 = new List<string> (f.Periods.Take(5).Select(p => $"{(int)p.SnowCM}")).Prepend("❄");
-                    var datesRow2 = new List<string> (f.Periods.Skip(5).Take(5).Select(p => $"{p.Date.Date:dd.MM}")).Prepend("📅");
-                    var snowRow2 = new List<string> (f.Periods.Skip(5).Take(5).Select(p => $"{(int)p.SnowCM}")).Prepend("❄");
+                    var datesRow1 = f.Periods
+                        .Take(5)
+                        .Select(p => CreateInlineKeyboardButton($"{p.Date:dd.MM}", "#"))
+                        .Prepend(CreateInlineKeyboardButton("📅", "#"));
+                    var snowRow1 = f.Periods
+                        .Take(5)
+                        .Select(p => CreateInlineKeyboardButton(
+                            $"{SnowCmToString(p)}", 
+                            CreateCallbackDataWithForecastHistory(location, p)))
+                        .Prepend(CreateInlineKeyboardButton("❄👆", "#"));
+                    var datesRow2 = f.Periods
+                        .Skip(5)
+                        .Take(5)
+                        .Select(p => CreateInlineKeyboardButton($"{p.Date:dd.MM}", "#"))
+                        .Prepend(CreateInlineKeyboardButton("📅", "#"));
+                    var snowRow2 = f.Periods
+                        .Skip(5)
+                        .Take(5)
+                        .Select(p => CreateInlineKeyboardButton($"{SnowCmToString(p)}", 
+                            CreateCallbackDataWithForecastHistory(location, p)))
+                        .Prepend(CreateInlineKeyboardButton("❄👆", "#"));
                     var rows = new List<InlineKeyboardButton[]>
                     {
                         new[] {header},
-                        datesRow1.Select(d => new InlineKeyboardButton(d){CallbackData = "#"}).ToArray(),
-                        snowRow1.Select(d => new InlineKeyboardButton(d){CallbackData = "#"}).ToArray(),
-                        datesRow2.Select(d => new InlineKeyboardButton(d){CallbackData = "#"}).ToArray(),
-                        snowRow2.Select(d => new InlineKeyboardButton(d){CallbackData = "#"}).ToArray()
+                        datesRow1.ToArray(),
+                        snowRow1.ToArray(),
+                        datesRow2.ToArray(),
+                        snowRow2.ToArray()
                     };
                     return rows;
                 });
+            var keyboard = buttons.SelectMany(b => b.Result).ToArray();
             result.Add(new Response
             {
-                Message = "Прогноз снегопадов в порядке уменьшения количества выпадающего снега:",
-                Keyboard = new InlineKeyboardMarkup(buttons.SelectMany(b => b.Result))
+                Message = $"Прогноз снегопадов от {obtainedAt:dd.MM} в порядке уменьшения количества выпадающего снега:",
+                Keyboard = new InlineKeyboardMarkup(keyboard)
             });
             if (withNoSnowMessage && !result.Any())
             {
@@ -75,6 +96,28 @@ namespace PowAlertTelegramBot.Providers
             }
 
             return result.ToArray();
+        }
+
+        private static string CreateCallbackDataWithForecastHistory(Location location, OnePeriodForecast p)
+        {
+            return JsonConvert.SerializeObject(
+                new CallbackData
+                {
+                    Id = location.Id, 
+                    DT = p.Date, 
+                    R = CallbackRoute.GetLocationDateForecastHistory
+                });
+        }
+
+        private static InlineKeyboardButton CreateInlineKeyboardButton(string text, string callbackData)
+        {
+            return new InlineKeyboardButton(text){CallbackData = callbackData};
+        }
+
+        private static string SnowCmToString(OnePeriodForecast p)
+        {
+            var snowCm = (int)p.SnowCM;
+            return snowCm == 0 ? "-" : snowCm.ToString();
         }
 
         public async Task<Response> GetLocationForecastsHistory(string locationId, decimal? desiredSnowCm, int fromDaysBack)
@@ -98,6 +141,39 @@ namespace PowAlertTelegramBot.Providers
                 .ToArray();
 
             return new Response {Message = $"\\[🏔{location.Name}🏔\\] Динамика изменения прогноза снегопада\\(см\\) за последние {fromDaysBack} дней на дату: \r\n{string.Join("\n", datesForecastHistory)}"};
+        }
+        
+        public async Task<Response> GetLocationForecastsHistory(string locationId, decimal? desiredSnowCm, DateTime forDate, int fromDaysBack)
+        {
+            var location = await _locationStorage.GetItem(locationId);
+            var range = Enumerable.Range(0, fromDaysBack).ToArray();
+            var forecastHistoryTasks = range.Select(async i =>
+                await _weatherStorage.GetForecastsForLocation(locationId, DateTime.Now.Date.Subtract(TimeSpan.FromDays(i))));
+
+            var forecastHistory = forecastHistoryTasks.Select(t => t.Result).ToArray();
+
+            var dateForecastHistory = forecastHistory
+                .SelectMany(h => h.Periods
+                    .Where(p => p.Date.Date == forDate.Date)
+                    .Select(p => (h.ObtainedAt, p.SnowCM)))
+                .OrderBy(x => x.ObtainedAt)
+                .ToArray();
+
+            var daysRow =  dateForecastHistory
+                .Select(f => CreateInlineKeyboardButton($"-{(int)(DateTime.Now.Date - f.ObtainedAt).TotalDays}", "#"))
+                .Prepend(CreateInlineKeyboardButton("📅", "#"));
+            var snowRow = dateForecastHistory
+                .Select(x => CreateInlineKeyboardButton($"{(int)x.SnowCM}", "#"))
+                .Prepend(CreateInlineKeyboardButton("❄", "#"));
+            return new Response
+            {
+                Message = $"🏔{location.Name}🏔 \r\nДинамика изменения прогноза снегопада\\(см\\) за последние {fromDaysBack} дней на {forDate:dd.MM}:",
+                Keyboard = new InlineKeyboardMarkup(new[]
+                {
+                    daysRow.ToArray(),
+                    snowRow.ToArray()
+                })
+            };
         }
 
         private static string GetHistoryGraph(IEnumerable<(DateTime ObtainedAt, DateTime Date, decimal? SnowCM)> data,
