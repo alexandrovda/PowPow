@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using log4net;
@@ -55,21 +54,21 @@ namespace PowAlertTelegramBot.Services
 
             try
             {
-                var responses = await _updateHandler.HandleUpdate(update);
-                if(responses == null)
+                var response = await _updateHandler.HandleUpdate(update);
+                if(response == null)
                     return;
-                if (responses.Any(r => string.IsNullOrEmpty(r.Message)))
+                if (string.IsNullOrEmpty(response.Message))
                 {
                     _log.Error("Hmmm, empty message to responde");
-                    responses = new [] {new Response {Message = ErrorMessage}};
+                    response = new Response {Message = ErrorMessage};
                 }
 
-                await _messageService.SendTextMessage(responses, chatId, cancellationToken);
+                await _messageService.SendTextMessage(response, chatId, cancellationToken);
             }
             catch (Exception e)
             {
                 _log.Error(e);
-                await _messageService.SendTextMessage(new [] {new Response {Message = ErrorMessage}}, chatId, cancellationToken);
+                await _messageService.SendTextMessage(new Response {Message = ErrorMessage}, chatId, cancellationToken);
             }
         }
 

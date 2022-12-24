@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -36,20 +35,13 @@ namespace PowAlertTelegramBot.Services
 
             var response = await _powderDayMessageProvider.GetPowderDaysMessage(_settings.Snow.DesiredSnowCm);
 
-            var result = new List<Response>();
-            result.AddRange(response);
-            var notify = false;
-            if (response.Any())
-            {
-                notify = true;
-                //result.Add(new Response{Message = Unsubscribe});
-            }
+            var notify = response.Keyboard.InlineKeyboard.Any();
             if(!notify)
                 return;
 
             foreach (var user in usersToNotify)
             {
-                await _messageService.SendTextMessage(result.ToArray(), user.TelegramId, cancellationToken); //todo chatId or userName
+                await _messageService.SendTextMessage(response, user.TelegramId, cancellationToken); //todo chatId or userName
                 _log.Info($"User [{user.TelegramId}/({user.UserName}_{user.FirstName}_{user.LastName})] notified");
 
                 await _userManager.UpdateUserNextPowderDayNotification(user, DateTime.UtcNow, NotificationHour); //todo do not update if there is no forecast data

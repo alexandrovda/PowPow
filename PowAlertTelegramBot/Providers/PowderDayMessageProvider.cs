@@ -15,10 +15,10 @@ namespace PowAlertTelegramBot.Providers
 {
     public interface IPowderDayMessageProvider
     {
-        Task<Response[]> GetPowderDaysMessage(decimal? desiredSnowCm, bool withNoSnowMessage = false);
+        Task<Response> GetPowderDaysMessage(decimal? desiredSnowCm, bool withNoSnowMessage = false);
         Task<Response> GetLocationForecastsHistory(string locationId, decimal? desiredSnowCm, int fromDaysBack);
         Task<Response> GetLocationForecastsHistory(string locationId, decimal? desiredSnowCm, DateTime forDate, int fromDaysBack);
-        public Task<Response[]> GetLocationForecast(string locationId);
+        public Task<Response> GetLocationForecast(string locationId);
     }
     class PowderDayMessageProvider : IPowderDayMessageProvider
     {
@@ -35,17 +35,14 @@ namespace PowAlertTelegramBot.Providers
             _locationStorage = locationStorage;
         }
 
-        public async Task<Response[]> GetPowderDaysMessage(decimal? desiredSnowCm, bool withNoSnowMessage = false)
+        public async Task<Response> GetPowderDaysMessage(decimal? desiredSnowCm, bool withNoSnowMessage = false)
         {
             var obtainedAt = DateTime.Now.Date;
             var forecasts = await _weatherStorage.GetForecasts(obtainedAt);
             _log.Info($"At [{obtainedAt}] we had [{forecasts.Count}] forecasts");
             if (forecasts.Count == 0)
             {
-                return new[]
-                {
-                    new Response {Message = "Сегодня прогноз еще не получили, попробуй позже.."}
-                }; //todo not for notification
+                return new Response {Message = "Сегодня прогноз еще не получили, попробуй позже.."}; //todo not for notification
             }
 
             var tasks = forecasts
@@ -56,34 +53,29 @@ namespace PowAlertTelegramBot.Providers
 
             if (withNoSnowMessage && !tasks.Any())
             {
-                return new[] {new Response {Message = "Снега пока не обещают, но вы держитесь!"}};
+                return new Response {Message = "Снега пока не обещают, но вы держитесь!"};
             }
 
             var buttons = tasks.SelectMany(t => t.Result).ToArray();
 
-            return new[]
+            return new Response
             {
-                new Response
-                {
-                    Message = $"Прогноз снегопадов от {obtainedAt:dd.MM} в порядке уменьшения количества выпадающего снега:",
-                    Keyboard = new InlineKeyboardMarkup(buttons)
-                }
+                Message =
+                    $"Прогноз снегопадов от {obtainedAt:dd.MM} в порядке уменьшения количества выпадающего снега:",
+                Keyboard = new InlineKeyboardMarkup(buttons)
             };
         }
 
-        public async Task<Response[]> GetLocationForecast(string locationId)
+        public async Task<Response> GetLocationForecast(string locationId)
         {
             var location = await _locationStorage.GetItem(locationId);
             var forecast = await _weatherStorage.GetForecastsForLocation(locationId, DateTime.Now.Date);
             var buttons = await GetLocationForecastButtons(forecast);
-            
-            return new[]
+
+            return new Response
             {
-                new Response
-                {
-                    Message = $"Прогноз снегопадов для 🏔{location.Name}🏔 от {forecast.ObtainedAt:dd.MM}:",
-                    Keyboard = new InlineKeyboardMarkup(buttons)
-                }
+                Message = $"Прогноз снегопадов для 🏔{location.Name}🏔 от {forecast.ObtainedAt:dd.MM}:",
+                Keyboard = new InlineKeyboardMarkup(buttons)
             };
         }
 

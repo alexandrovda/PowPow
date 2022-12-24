@@ -15,18 +15,15 @@ namespace PowAlertTelegramBot.Services
             _telegramBotClient = telegramBotClient;
         }
 
-        public async Task SendTextMessage(Response[] responses, long chatId, CancellationToken cancellationToken)
+        public async Task SendTextMessage(Response response, long chatId, CancellationToken cancellationToken)
         {
-            foreach (var response in responses)
-            {
-                var markdownMessage = EscapeMarkDown2ReservedSymbols(response.Message);
-                
-                await _telegramBotClient.SendTextMessageAsync(chatId,
-                    markdownMessage,
-                    ParseMode,
-                    replyMarkup: response.Keyboard,
-                    cancellationToken: cancellationToken);
-            }
+            var markdownMessage = EscapeMarkDown2ReservedSymbols(response.Message);
+
+            await _telegramBotClient.SendTextMessageAsync(chatId,
+                markdownMessage,
+                ParseMode,
+                replyMarkup: response.Keyboard,
+                cancellationToken: cancellationToken);
         }
 
         private static string EscapeMarkDown2ReservedSymbols(string message)

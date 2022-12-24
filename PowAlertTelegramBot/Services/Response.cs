@@ -6,6 +6,5 @@ namespace PowAlertTelegramBot.Services
     {
         public string Message;
         public InlineKeyboardMarkup Keyboard;
-        public long? ChatId;
     }
 }

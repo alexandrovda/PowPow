@@ -56,13 +56,13 @@ namespace PowAlertTelegramBot.Handlers
             _locationStorage = locationStorage;
         }
 
-        public async Task<Response[]> HandleUpdate([NotNull]Update update)
+        public async Task<Response> HandleUpdate([NotNull]Update update)
         {
             switch (update.Type)
             {
                 case UpdateType.Message:
                 {
-                    var chat = update.Message.Chat;
+                    var chat = update.Message!.Chat;
                     await _userManager.AddUser(chat); //adding all users
 
                     if (update.Message == null)
@@ -75,31 +75,31 @@ namespace PowAlertTelegramBot.Handlers
                     _log.Info(
                         $"Recieved message with text [{messageText}] from [{chat.Id}:{chat.Username}|{chat.FirstName}|{chat.LastName}]");
 
-                    var responses = messageText switch
+                    var response = messageText switch
                     {
-                        TelegramCommands.Locations => new [] {await _locationDescriptionProvider.GetLocations()},
+                        TelegramCommands.Locations => await _locationDescriptionProvider.GetLocations(),
                         TelegramCommands.Forecast => await _powderDayMessageProvider
-                            .GetPowderDaysMessage(_settings.Snow.DesiredSnowCm, true), //todo do not send notification if forecast was requested before
-                        TelegramCommands.Subscribe => new [] {await _userManager.SetUserSubscription(chat, true)},
-                        TelegramCommands.Unsubscribe => new [] {await _userManager.SetUserSubscription(chat, false)},
-                        TelegramCommands.Start => new [] {new Response {Message = HelpMessage}},
-                        TelegramCommands.Help => new [] {new Response {Message = HelpMessage}},
-                        _ => new [] {new Response
-                            {Message = "Неизвестная команда. Используй /help, чтобы ознакомиться с командами."}}
+                            .GetPowderDaysMessage(_settings.Snow!.DesiredSnowCm, true), //todo do not send notification if forecast was requested before
+                        TelegramCommands.Subscribe => await _userManager.SetUserSubscription(chat, true),
+                        TelegramCommands.Unsubscribe => await _userManager.SetUserSubscription(chat, false),
+                        TelegramCommands.Start => new Response {Message = HelpMessage},
+                        TelegramCommands.Help => new Response {Message = HelpMessage},
+                        _ => new Response
+                            {Message = "Неизвестная команда. Используй /help, чтобы ознакомиться с командами."}
                     };
 
-                    return responses;
+                    return response;
                 }
                 case UpdateType.CallbackQuery:
                 {
-                    var chat = update.CallbackQuery.Message.Chat;
+                    var chat = update.CallbackQuery!.Message!.Chat;
                     _log.Info(
                         $"Recieved message with CallbackData [{update.CallbackQuery.Data}] from [{chat.Id}:{chat.Username}|{chat.FirstName}|{chat.LastName}]");
 
                     if (update.CallbackQuery.Data == "#")
                         return null;
-                    var data = JsonConvert.DeserializeObject<CallbackData>(update.CallbackQuery.Data);
-                    switch (data.R)
+                    var data = JsonConvert.DeserializeObject<CallbackData>(update.CallbackQuery.Data!);
+                    switch (data!.R)
                     {
                         case CallbackRoute.GetLocationStuff:
                         {
@@ -118,23 +118,20 @@ namespace PowAlertTelegramBot.Handlers
                                 CallbackData = JsonConvert.SerializeObject(new CallbackData
                                     {R = CallbackRoute.GetLocationForecast, Id = locationId})
                             };
-                            return new[]
+                            return new Response
                             {
-                                new Response
+                                Message = $"🏔{loc.name}🏔", Keyboard = new InlineKeyboardMarkup(new[]
                                 {
-                                    Message = $"🏔{loc.name}🏔", Keyboard = new InlineKeyboardMarkup(new[]
-                                    {
-                                        new[] {map, windy},
-                                        forecastButtons.ToArray(),
-                                        new[] {forecastHistoryButton}
-                                    })
-                                }
+                                    new[] {map, windy},
+                                    forecastButtons.ToArray(),
+                                    new[] {forecastHistoryButton}
+                                })
                             };
                         }
                         case CallbackRoute.GetLocationForecast:
                             return await _powderDayMessageProvider.GetLocationForecast(data.Id);
                         case CallbackRoute.GetLocationDateForecastHistory:
-                            return new [] {await _powderDayMessageProvider.GetLocationForecastsHistory(data.Id, _settings.Snow.DesiredSnowCm, data.DT.Value, 5)};
+                            return await _powderDayMessageProvider.GetLocationForecastsHistory(data.Id, _settings.Snow!.DesiredSnowCm, data.DT.Value, 5);
                         default:
                             throw new ArgumentOutOfRangeException();
                     }

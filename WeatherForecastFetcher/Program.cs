@@ -20,8 +20,8 @@ namespace WeatherForecastFetcher
             var settings = settingsProvider.GetSettings();
             var secrets = settingsProvider.GetSecrets();
 
-            var weatherClient = new AerisWeatherClient(secrets.RapidApi.Host, secrets.RapidApi.ApiKey);
-            var weatherStorage = new MongoWeatherStorage(secrets.Mongo.ConnectionString, settings.Mongo.DataBaseName);
+            var weatherClient = new AerisWeatherClient(secrets.RapidApi!.Host, secrets.RapidApi.ApiKey);
+            var weatherStorage = new MongoWeatherStorage(secrets.Mongo!.ConnectionString, settings.Mongo!.DataBaseName);
             var locationStorage = new MongoStorage<Location>(secrets.Mongo.ConnectionString, settings.Mongo.DataBaseName);
 
             while (true)
@@ -83,6 +83,7 @@ namespace WeatherForecastFetcher
                     //needRetry = true; //todo 
                 }
 
+                // ReSharper disable once ConditionIsAlwaysTrueOrFalse
                 Thread.Sleep(needRetry ? TimeSpan.FromSeconds(10) : TimeSpan.FromHours(1));
             }
             // ReSharper disable once FunctionNeverReturns
