@@ -32,6 +32,6 @@ public class SettingsProvider
         {
             Converters = { new StringEnumConverter(typeof(CamelCaseNamingStrategy)) }
         };
-        return JsonConvert.DeserializeObject<T>(file, jsonSerializerSettings);
+        return JsonConvert.DeserializeObject<T>(file, jsonSerializerSettings)!;
     }
 }

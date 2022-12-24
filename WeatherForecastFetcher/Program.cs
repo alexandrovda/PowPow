@@ -66,6 +66,7 @@ namespace WeatherForecastFetcher
                             }).ToList()
                         };
                     }).ToArray();
+                    // ReSharper disable once CoVariantArrayConversion
                     Task.WaitAll(todayGotForecasts);
 
                     foreach (var forecast in todayGotForecasts.Select(task => task.Result)
@@ -79,7 +80,7 @@ namespace WeatherForecastFetcher
                 catch (Exception e)
                 {
                     Log.Error(e);
-                    needRetry = false; //todo 
+                    //needRetry = true; //todo 
                 }
 
                 Thread.Sleep(needRetry ? TimeSpan.FromSeconds(10) : TimeSpan.FromHours(1));

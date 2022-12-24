@@ -3,7 +3,7 @@
     public enum CallbackRoute
     {
         GetLocationStuff,
-        GetLocationForecastHistory,
+        GetLocationForecast,
         GetLocationDateForecastHistory
     }
 }

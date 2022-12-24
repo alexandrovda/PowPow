@@ -64,28 +64,31 @@ namespace PowAlertTelegramBot.Services
                     responses = new [] {new Response {Message = ErrorMessage}};
                 }
 
-                await _messageService.SendTextMessage(responses, chatId.Value, cancellationToken);
+                await _messageService.SendTextMessage(responses, chatId, cancellationToken);
             }
             catch (Exception e)
             {
                 _log.Error(e);
-                await _messageService.SendTextMessage(new [] {new Response {Message = ErrorMessage}}, chatId.Value, cancellationToken);
+                await _messageService.SendTextMessage(new [] {new Response {Message = ErrorMessage}}, chatId, cancellationToken);
             }
         }
 
-        private bool TryGetChatId(Update update, out long? chatId)
+        private bool TryGetChatId(Update update, out long chatId)
         {
-            chatId = update.Type switch
+            long? tmpChatId = update.Type switch
             {
-                UpdateType.Message => update.Message.Chat.Id,
-                UpdateType.CallbackQuery => update.CallbackQuery.Message.Chat.Id,
+                UpdateType.Message => update.Message!.Chat.Id,
+                UpdateType.CallbackQuery => update.CallbackQuery!.Message!.Chat.Id,
                 _ => null
             };
-            if (chatId != null) 
+            if (tmpChatId != null)
+            {
+                chatId = tmpChatId.Value;
                 return true;
-            
+            }
+
             _log.Error($"Unknown UpdateType [{update.Type}]");
-            return false;
+            throw new ArgumentOutOfRangeException();
         }
 
         private async Task NotificationLoop(ILog log, CancellationToken cancellationToken)

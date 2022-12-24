@@ -33,10 +33,10 @@ namespace PowAlertTelegramBot.Handlers
 
 Бот собирает прогнозы погоды для заданных мест. Текущий список можно посмотреть с помощью команды /locations
 
-Команда /subscribe позволяет подписаться на уведомления о снегопадах. 
-Если в течении следующих 14 дней где-то обещают выпадение более 7 см снега за день, то бот пришлет оповещение.
+Команда /forecast покажет прогноз для локаций, где ожидается снег.
 
-Команда /forecast покажет прогноз для всех локаций.
+Команда /subscribe позволяет подписаться на уведомления о снегопадах. 
+Если в течении следующих 10 дней где-то обещают выпадение более 7 см снега за день, то бот пришлет оповещение.
 
 Команда /unsubscribe отпишет от рассылки.
 
@@ -113,10 +113,10 @@ namespace PowAlertTelegramBot.Handlers
                             var forecastButtons = (await _forecastSiteLinkProvider.GetLinks(locationId))
                                 .Select(l => InlineKeyboardButton.WithUrl(l.name, l.url));
 
-                            var forecastHistoryButton = new InlineKeyboardButton("📈 История прогнозов")
+                            var forecastHistoryButton = new InlineKeyboardButton("📈 Прогноз")
                             {
                                 CallbackData = JsonConvert.SerializeObject(new CallbackData
-                                    {R = CallbackRoute.GetLocationForecastHistory, Id = locationId})
+                                    {R = CallbackRoute.GetLocationForecast, Id = locationId})
                             };
                             return new[]
                             {
@@ -131,8 +131,8 @@ namespace PowAlertTelegramBot.Handlers
                                 }
                             };
                         }
-                        case CallbackRoute.GetLocationForecastHistory:
-                            return new [] {await _powderDayMessageProvider.GetLocationForecastsHistory(data.Id, _settings.Snow.DesiredSnowCm, 5)};
+                        case CallbackRoute.GetLocationForecast:
+                            return await _powderDayMessageProvider.GetLocationForecast(data.Id);
                         case CallbackRoute.GetLocationDateForecastHistory:
                             return new [] {await _powderDayMessageProvider.GetLocationForecastsHistory(data.Id, _settings.Snow.DesiredSnowCm, data.DT.Value, 5)};
                         default:

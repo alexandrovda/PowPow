@@ -23,8 +23,8 @@ namespace IntegrationTests
             var settingsProvider = new SettingsProvider("settings.json", "secrets.json");
             var settings = settingsProvider.GetSettings();
             var secrets = settingsProvider.GetSecrets();
-            _connectionString = secrets.Mongo.ConnectionString;
-            _dataBase = settings.Mongo.DataBaseName;
+            _connectionString = secrets.Mongo!.ConnectionString;
+            _dataBase = settings.Mongo!.DataBaseName;
         }
          
         [Test]
