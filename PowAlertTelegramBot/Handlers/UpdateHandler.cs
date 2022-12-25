@@ -63,7 +63,7 @@ namespace PowAlertTelegramBot.Handlers
                 case UpdateType.Message:
                 {
                     var chat = update.Message!.Chat;
-                    await _userManager.AddUser(chat); //adding all users
+                    var user = await _userManager.GetOrAddUser(chat); //adding all users
 
                     if (update.Message == null)
                     {
@@ -77,9 +77,9 @@ namespace PowAlertTelegramBot.Handlers
 
                     var response = messageText switch
                     {
-                        TelegramCommands.Locations => await _locationDescriptionProvider.GetLocations(),
+                        TelegramCommands.Locations => await _locationDescriptionProvider.GetLocations(chat.Id),
                         TelegramCommands.Forecast => await _powderDayMessageProvider
-                            .GetPowderDaysMessage(_settings.Snow!.DesiredSnowCm, true), //todo do not send notification if forecast was requested before
+                            .GetPowderDaysMessage(_settings.Snow!.DesiredSnowCm, user.FavoriteLocationIds, true), //todo do not send notification if forecast was requested before
                         TelegramCommands.Subscribe => await _userManager.SetUserSubscription(chat, true),
                         TelegramCommands.Unsubscribe => await _userManager.SetUserSubscription(chat, false),
                         TelegramCommands.Start => new Response {Message = HelpMessage},
@@ -131,7 +131,12 @@ namespace PowAlertTelegramBot.Handlers
                         case CallbackRoute.GetLocationForecast:
                             return await _powderDayMessageProvider.GetLocationForecast(data.Id);
                         case CallbackRoute.GetLocationDateForecastHistory:
-                            return await _powderDayMessageProvider.GetLocationForecastsHistory(data.Id, _settings.Snow!.DesiredSnowCm, data.DT.Value, 5);
+                            return await _powderDayMessageProvider.GetLocationForecastsHistory(data.Id, data.DT!.Value, 5);
+                        case CallbackRoute.FlipLocationFavorite:
+                        {
+                            await _userManager.FlipUserFavoriteLocation(chat.Id, data.Id);
+                            return await _locationDescriptionProvider.GetLocations(chat.Id);
+                        }
                         default:
                             throw new ArgumentOutOfRangeException();
                     }

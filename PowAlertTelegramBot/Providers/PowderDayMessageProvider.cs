@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using Core.Domain;
 using Core.Storage;
@@ -15,9 +14,8 @@ namespace PowAlertTelegramBot.Providers
 {
     public interface IPowderDayMessageProvider
     {
-        Task<Response> GetPowderDaysMessage(decimal? desiredSnowCm, bool withNoSnowMessage = false);
-        Task<Response> GetLocationForecastsHistory(string locationId, decimal? desiredSnowCm, int fromDaysBack);
-        Task<Response> GetLocationForecastsHistory(string locationId, decimal? desiredSnowCm, DateTime forDate, int fromDaysBack);
+        Task<Response> GetPowderDaysMessage(decimal? desiredSnowCm, List<string> favoriteLocations, bool withNoSnowMessage = false);
+        Task<Response> GetLocationForecastsHistory(string locationId, DateTime forDate, int fromDaysBack);
         public Task<Response> GetLocationForecast(string locationId);
     }
     class PowderDayMessageProvider : IPowderDayMessageProvider
@@ -35,7 +33,8 @@ namespace PowAlertTelegramBot.Providers
             _locationStorage = locationStorage;
         }
 
-        public async Task<Response> GetPowderDaysMessage(decimal? desiredSnowCm, bool withNoSnowMessage = false)
+        public async Task<Response> GetPowderDaysMessage(decimal? desiredSnowCm, List<string> favoriteLocations,
+            bool withNoSnowMessage = false)
         {
             var obtainedAt = DateTime.Now.Date;
             var forecasts = await _weatherStorage.GetForecasts(obtainedAt);
@@ -45,23 +44,25 @@ namespace PowAlertTelegramBot.Providers
                 return new Response {Message = "Сегодня прогноз еще не получили, попробуй позже.."}; //todo not for notification
             }
 
-            var tasks = forecasts
-                .Where(f => f.Periods.Any(period => period.SnowCM >= desiredSnowCm))
+            var filteredForecasts = forecasts
+                .Where(f => f.Periods.Any(period => period.SnowCM >= desiredSnowCm));
+
+            if (favoriteLocations != null && favoriteLocations.Any())
+                filteredForecasts = filteredForecasts.Where(f => favoriteLocations.Contains(f.LocationId));
+
+            var tasks = filteredForecasts
                 .OrderByDescending(f => f.Periods.Sum(p => p.SnowCM))
                 .Select(async f => await GetLocationForecastButtons(f))
                 .ToArray();
 
             if (withNoSnowMessage && !tasks.Any())
-            {
                 return new Response {Message = "Снега пока не обещают, но вы держитесь!"};
-            }
 
             var buttons = tasks.SelectMany(t => t.Result).ToArray();
 
             return new Response
             {
-                Message =
-                    $"Прогноз снегопадов от {obtainedAt:dd.MM} в порядке уменьшения количества выпадающего снега:",
+                Message = $"Прогноз снегопадов от {obtainedAt:dd.MM} в порядке уменьшения количества выпадающего снега:",
                 Keyboard = new InlineKeyboardMarkup(buttons)
             };
         }
@@ -135,34 +136,11 @@ namespace PowAlertTelegramBot.Providers
 
         private static string SnowCmToString(OnePeriodForecast p)
         {
-            var snowCm = (int)p.SnowCM;
+            var snowCm = decimal.ToInt32(p.SnowCM!.Value);
             return snowCm == 0 ? "-" : snowCm.ToString();
         }
 
-        public async Task<Response> GetLocationForecastsHistory(string locationId, decimal? desiredSnowCm, int fromDaysBack)
-        {
-            var location = await _locationStorage.GetItem(locationId);
-            var range = Enumerable.Range(0, fromDaysBack);
-            var forecastHistoryTasks = range.Select(async i =>
-                await _weatherStorage.GetForecastsForLocation(locationId, DateTime.Now.Date.Subtract(TimeSpan.FromDays(i))));
-
-            var forecastHistory = forecastHistoryTasks.Select(t => t.Result).ToArray();
-
-            var datesForecastHistory = forecastHistory
-                .Where(f => f != null)
-                .SelectMany(h => h.Periods
-                    .Where(p => p.Date >= DateTime.Now.Date)
-                    .Select(p => (h.ObtainedAt, p.Date, p.SnowCM)))
-                .GroupBy(x => x.Date)
-                .OrderBy(x => x.Key)
-                .Where(x => x.Max(a => a.SnowCM) >= desiredSnowCm)
-                .Select(x => $"`{x.Key:ddMMMyy[ddd]}: {GetHistoryGraph(x.ToArray(), desiredSnowCm)}`")
-                .ToArray();
-
-            return new Response {Message = $"\\[🏔{location.Name}🏔\\] Динамика изменения прогноза снегопада\\(см\\) за последние {fromDaysBack} дней на дату: \r\n{string.Join("\n", datesForecastHistory)}"};
-        }
-        
-        public async Task<Response> GetLocationForecastsHistory(string locationId, decimal? desiredSnowCm, DateTime forDate, int fromDaysBack)
+        public async Task<Response> GetLocationForecastsHistory(string locationId, DateTime forDate, int fromDaysBack)
         {
             var location = await _locationStorage.GetItem(locationId);
             var range = Enumerable.Range(0, fromDaysBack).ToArray();
@@ -182,7 +160,7 @@ namespace PowAlertTelegramBot.Providers
                 .Select(f => CreateInlineKeyboardButton($"-{(int)(DateTime.Now.Date - f.ObtainedAt).TotalDays}", "#"))
                 .Prepend(CreateInlineKeyboardButton("📅", "#"));
             var snowRow = dateForecastHistory
-                .Select(x => CreateInlineKeyboardButton($"{(int)x.SnowCM}", "#"))
+                .Select(x => CreateInlineKeyboardButton($"{decimal.ToInt32(x.SnowCM!.Value)}", "#"))
                 .Prepend(CreateInlineKeyboardButton("❄", "#"));
             return new Response
             {
@@ -193,36 +171,6 @@ namespace PowAlertTelegramBot.Providers
                     snowRow.ToArray()
                 })
             };
-        }
-
-        private static string GetHistoryGraph(IEnumerable<(DateTime ObtainedAt, DateTime Date, decimal? SnowCM)> data,
-            decimal? desiredSnowCm)
-        {
-            string GetValue(decimal? snow)
-            {
-                return snow >= desiredSnowCm ? $"{snow:00}" : $"\\_\\_";  
-            }
-            
-            var snowArray = data.OrderBy(d => d.ObtainedAt).Select(d => d.SnowCM).ToArray();
-            
-            var stringBuilder = new StringBuilder();
-            
-            for (var i = 0; i < snowArray.Length-1; i++)
-            {
-                stringBuilder.Append($"{GetValue(snowArray[i])}");
-
-                if (snowArray[i] < desiredSnowCm && snowArray[i + 1] < desiredSnowCm)
-                {
-                    stringBuilder.Append(" → ");
-                }
-                else
-                {
-                    stringBuilder.Append((int)snowArray[i] < (int)snowArray[i + 1] ? " ↑ " : (int)snowArray[i] == (int)snowArray[i + 1] ? " → " : " ↓ ");
-                }
-            }
-            stringBuilder.Append($"{GetValue(snowArray.Last())}");
-
-            return stringBuilder.ToString();
         }
     }
 }

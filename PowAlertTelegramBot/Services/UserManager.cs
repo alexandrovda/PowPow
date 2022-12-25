@@ -70,24 +70,51 @@ namespace PowAlertTelegramBot.Services
             return new Response {Message = successMessage};
         }
 
-        public async Task AddUser(Chat chat)
+        public async Task<User> GetOrAddUser(Chat chat)
         {
             var users = await _userStorage.GetItems(user => user.TelegramId == chat.Id);
             var user = users.SingleOrDefault();
 
-            if (user is null)
+            if (user is { }) return user;
+            user = new User
             {
-                await _userStorage.AddItem(new User
-                {
-                    TelegramId = chat.Id,
-                    UserName = chat.Username,
-                    FirstName = chat.FirstName,
-                    LastName = chat.LastName,
-                    Subscribed = false,
-                    TimeZone = 5 //todo ask user for timezone
-                });
-                _log.Info($"User [{chat.Id}:{chat.Username}_{chat.FirstName}_{chat.LastName}] added"); 
+                TelegramId = chat.Id,
+                UserName = chat.Username,
+                FirstName = chat.FirstName,
+                LastName = chat.LastName,
+                Subscribed = false,
+                TimeZone = 5 //todo ask user for timezone
+            };
+            await _userStorage.AddItem(user);
+            _log.Info($"User [{chat.Id}:{chat.Username}_{chat.FirstName}_{chat.LastName}] added");
+            return user;
+        }
+
+        public async Task<List<string>> GetUserFavoriteLocations(long userId)
+        {
+            var users = await _userStorage.GetItems(user => user.TelegramId == userId);
+            var user = users.SingleOrDefault();
+            return user?.FavoriteLocationIds;
+        }
+        
+        public async Task FlipUserFavoriteLocation(long userId, string locationId)
+        {
+            var users = await _userStorage.GetItems(user => user.TelegramId == userId);
+            var user = users.SingleOrDefault();
+            if (user == null)
+                return;
+
+            user.FavoriteLocationIds ??= new List<string>();
+            
+            if (user.FavoriteLocationIds.Contains(locationId))
+            {
+                user.FavoriteLocationIds.Remove(locationId);
             }
+            else
+            {
+                user.FavoriteLocationIds.Add(locationId);
+            }
+            await _userStorage.UpdateItem(user);
         }
     }
 }

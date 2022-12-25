@@ -13,20 +13,37 @@ namespace PowAlertTelegramBot.Providers
     public class LocationDescriptionProvider
     {
         private readonly MongoStorage<Location> _locationStorage;
+        private readonly UserManager _userManager;
 
-        public LocationDescriptionProvider(MongoStorage<Location> locationStorage)
+        public LocationDescriptionProvider(MongoStorage<Location> locationStorage, UserManager userManager)
         {
             _locationStorage = locationStorage;
+            _userManager = userManager;
         }
         
-        public async Task<Response> GetLocations()
+        public async Task<Response> GetLocations(long userId)
         {
+            var favoriteLocations = await _userManager.GetUserFavoriteLocations(userId); 
+            
             var locations = await _locationStorage.GetAllItems();
             var buttons = locations
                 .OrderBy(location => location.Name)
-                .Select(location => new[]
+                .Select(location =>
                 {
-                    GetLocationButton(location)
+                    var star = favoriteLocations == null
+                        ? new InlineKeyboardButton("☆")
+                        : new InlineKeyboardButton(favoriteLocations.Contains(location.Id) ? "⭐" : "☆");
+                    star.CallbackData = JsonConvert.SerializeObject(new CallbackData
+                    {
+                        Id = location.Id,
+                        R = CallbackRoute.FlipLocationFavorite
+                    });
+                    
+                    return new[]
+                    {
+                        GetLocationButton(location),
+                        star
+                    };
                 });
             
             return new Response{Message = "🏔Список гор🏔", Keyboard = new InlineKeyboardMarkup(buttons)};

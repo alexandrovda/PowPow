@@ -4,6 +4,7 @@
     {
         GetLocationStuff,
         GetLocationForecast,
-        GetLocationDateForecastHistory
+        GetLocationDateForecastHistory,
+        FlipLocationFavorite
     }
 }

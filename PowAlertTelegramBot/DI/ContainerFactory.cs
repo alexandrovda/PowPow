@@ -26,7 +26,7 @@ namespace PowAlertTelegramBot.DI
 
             builder.RegisterInstance(Log);
 
-            builder.RegisterInstance(new TelegramBotClient(secrets.Telegram.Token)).As<ITelegramBotClient>();
+            builder.RegisterInstance(new TelegramBotClient(secrets.Telegram!.Token!)).As<ITelegramBotClient>();
 
             builder.RegisterInstance<IWeatherStorage>(new MongoWeatherStorage(secrets.Mongo.ConnectionString, settings.Mongo.DataBaseName));
             builder.RegisterInstance(new MongoStorage<Location>(secrets.Mongo.ConnectionString, settings.Mongo.DataBaseName));

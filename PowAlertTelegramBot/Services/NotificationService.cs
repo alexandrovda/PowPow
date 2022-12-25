@@ -29,18 +29,17 @@ namespace PowAlertTelegramBot.Services
         public async Task NotifyUsers(CancellationToken cancellationToken)
         {
             var usersToNotify = await _userManager.GetUsersToNotify();
-            //_log.Info($"Users count to notify [{usersToNotify.Count}]");
             if(!usersToNotify.Any())
-                return;
-
-            var response = await _powderDayMessageProvider.GetPowderDaysMessage(_settings.Snow.DesiredSnowCm);
-
-            var notify = response.Keyboard.InlineKeyboard.Any();
-            if(!notify)
                 return;
 
             foreach (var user in usersToNotify)
             {
+                var response = await _powderDayMessageProvider.GetPowderDaysMessage(_settings.Snow!.DesiredSnowCm, user.FavoriteLocationIds);
+
+                var notify = response.Keyboard.InlineKeyboard.Any();
+                if(!notify)
+                    return;
+                
                 await _messageService.SendTextMessage(response, user.TelegramId, cancellationToken); //todo chatId or userName
                 _log.Info($"User [{user.TelegramId}/({user.UserName}_{user.FirstName}_{user.LastName})] notified");
 

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using Core.Storage;
 
 namespace Core.Domain
@@ -16,5 +17,7 @@ namespace Core.Domain
 
         public int TimeZone { get; set; }
         public string Id { get; set; }
+        
+        public List<string> FavoriteLocationIds  { get; set; } 
     }
 }
