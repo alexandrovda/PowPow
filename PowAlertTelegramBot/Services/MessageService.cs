@@ -1,7 +1,11 @@
-﻿using System.Threading;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Telegram.Bot;
 using Telegram.Bot.Types.Enums;
+using Telegram.Bot.Types.ReplyMarkups;
 
 namespace PowAlertTelegramBot.Services
 {
@@ -17,14 +21,39 @@ namespace PowAlertTelegramBot.Services
 
         public async Task SendTextMessage(Response response, long chatId, CancellationToken cancellationToken)
         {
-            var markdownMessage = EscapeMarkDown2ReservedSymbols(response.Message);
+            response.Message = EscapeMarkDown2ReservedSymbols(response.Message);
 
-            await _telegramBotClient.SendTextMessageAsync(chatId,
-                markdownMessage,
-                ParseMode,
-                replyMarkup: response.Keyboard,
-                cancellationToken: cancellationToken);
+            var result = SplitByMaxKeyboardLength(response).ToArray();
+            foreach (var res in result)
+            {
+                await _telegramBotClient.SendTextMessageAsync(chatId,
+                    res.Message,
+                    ParseMode,
+                    replyMarkup: res.Keyboard,
+                    cancellationToken: cancellationToken);
+            }
         }
+        
+        private static IEnumerable<Response> SplitByMaxKeyboardLength(Response response)
+        {
+            if (response.Keyboard == null || response.Keyboard.InlineKeyboard.Count() <= MaxKeyboardLength)
+            {
+                yield return response;
+                yield break;
+            }
+
+            for (var i = 0; i < response.Keyboard.InlineKeyboard.Count(); i+=MaxKeyboardLength)
+            {
+                var text = i == 0 ? response.Message : "\\.\\.\\.";
+                yield return new Response
+                {
+                    Message = text,
+                    Keyboard = new InlineKeyboardMarkup(response.Keyboard.InlineKeyboard.Skip(i).Take(MaxKeyboardLength))
+                };
+            }
+        }
+
+        private const int MaxKeyboardLength = 20;
 
         private static string EscapeMarkDown2ReservedSymbols(string message)
         {

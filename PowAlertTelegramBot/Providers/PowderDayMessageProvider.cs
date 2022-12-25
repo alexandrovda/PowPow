@@ -45,13 +45,14 @@ namespace PowAlertTelegramBot.Providers
             }
 
             var filteredForecasts = forecasts
-                .Where(f => f.Periods.Any(period => period.SnowCM >= desiredSnowCm));
+                .Where(f => f.Periods.Take(10).Any(period => period.SnowCM >= desiredSnowCm))
+                .ToArray();
 
             if (favoriteLocations != null && favoriteLocations.Any())
-                filteredForecasts = filteredForecasts.Where(f => favoriteLocations.Contains(f.LocationId));
+                filteredForecasts = filteredForecasts.Where(f => favoriteLocations.Contains(f.LocationId)).ToArray();
 
             var tasks = filteredForecasts
-                .OrderByDescending(f => f.Periods.Sum(p => p.SnowCM))
+                .OrderByDescending(f => f.Periods.Take(10).Sum(p => p.SnowCM))
                 .Select(async f => await GetLocationForecastButtons(f))
                 .ToArray();
 
