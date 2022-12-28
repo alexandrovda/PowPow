@@ -84,7 +84,7 @@ namespace PowAlertTelegramBot.Providers
         private async Task<List<InlineKeyboardButton[]>> GetLocationForecastButtons(Forecast locationForecast)
         {
             var location = await _locationStorage.GetItem(locationForecast.LocationId);
-            var header = await _locationDescriptionProvider.GetLocationButton(location.Id, $"🏔{location.Name}🏔");
+            var header = await _locationDescriptionProvider.GetLocationButton(location.Id, $"{location.Name}👆");
 
             var datesRow1 = locationForecast.Periods
                 .Take(5)

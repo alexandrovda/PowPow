@@ -112,6 +112,9 @@ namespace PowAlertTelegramBot.Handlers
 
                             var forecastButtons = (await _forecastSiteLinkProvider.GetLinks(locationId))
                                 .Select(l => InlineKeyboardButton.WithUrl(l.name, l.url));
+                            
+                            var webcamButtons = location.WebcamLinks
+                                ?.Select(l => InlineKeyboardButton.WithUrl("Web cams", l.Link));
 
                             var forecastHistoryButton = new InlineKeyboardButton("📈 Прогноз")
                             {
@@ -124,8 +127,11 @@ namespace PowAlertTelegramBot.Handlers
                                 {
                                     new[] {map, windy},
                                     forecastButtons.ToArray(),
+                                    webcamButtons?.ToArray(),
                                     new[] {forecastHistoryButton}
-                                })
+                                }
+                                    .Where(r => r != null)
+                                    .ToArray())
                             };
                         }
                         case CallbackRoute.GetLocationForecast:

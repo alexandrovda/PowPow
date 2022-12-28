@@ -36,7 +36,7 @@ namespace PowAlertTelegramBot.Services
             {
                 var response = await _powderDayMessageProvider.GetPowderDaysMessage(_settings.Snow!.DesiredSnowCm, user.FavoriteLocationIds);
 
-                var notify = response.Keyboard.InlineKeyboard.Any();
+                var notify = response.Keyboard?.InlineKeyboard != null && response.Keyboard.InlineKeyboard.Any();
                 if(!notify)
                     continue;
                 

@@ -11,5 +11,6 @@ namespace Core.Domain
         public string Id { get; set; }
 
         public ForecastLink[] ForecastLinks { get; set; }
+        public WebcamLink[] WebcamLinks { get; set; }
     }
 }
