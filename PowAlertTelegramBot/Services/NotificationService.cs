@@ -38,7 +38,7 @@ namespace PowAlertTelegramBot.Services
 
                 var notify = response.Keyboard.InlineKeyboard.Any();
                 if(!notify)
-                    return;
+                    continue;
                 
                 await _messageService.SendTextMessage(response, user.TelegramId, cancellationToken); //todo chatId or userName
                 _log.Info($"User [{user.TelegramId}/({user.UserName}_{user.FirstName}_{user.LastName})] notified");
