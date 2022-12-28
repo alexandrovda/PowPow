@@ -24,6 +24,7 @@ namespace PowAlertTelegramBot.Providers
         private readonly LocationDescriptionProvider _locationDescriptionProvider;
         private readonly ILog _log;
         private readonly MongoStorage<Location> _locationStorage;
+        private static readonly Response NoForecastYetResponse = new Response {Message = "Сегодня прогноз еще не получили, попробуй позже"};
 
         public PowderDayMessageProvider(IWeatherStorage weatherStorage, LocationDescriptionProvider locationDescriptionProvider, ILog log, MongoStorage<Location> locationStorage)
         {
@@ -41,7 +42,7 @@ namespace PowAlertTelegramBot.Providers
             _log.Info($"At [{obtainedAt}] we had [{forecasts.Count}] forecasts");
             if (forecasts.Count == 0)
             {
-                return new Response {Message = "Сегодня прогноз еще не получили, попробуй позже.."}; //todo not for notification
+                return NoForecastYetResponse; //todo not for notification
             }
 
             var filteredForecasts = forecasts
@@ -72,6 +73,10 @@ namespace PowAlertTelegramBot.Providers
         {
             var location = await _locationStorage.GetItem(locationId);
             var forecast = await _weatherStorage.GetForecastsForLocation(locationId, DateTime.Now.Date);
+            if (forecast == null)
+            {
+                return NoForecastYetResponse; //todo not for notification
+            }
             var buttons = await GetLocationForecastButtons(forecast);
 
             return new Response
