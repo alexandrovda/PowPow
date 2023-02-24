@@ -77,7 +77,7 @@ namespace PowAlertTelegramBot.Providers
             {
                 return NoForecastYetResponse; //todo not for notification
             }
-            var buttons = await GetLocationForecastButtons(forecast);
+            var buttons = await GetLocationForecastWithTempButtons(forecast);
 
             return new Response
             {
@@ -124,6 +124,23 @@ namespace PowAlertTelegramBot.Providers
             return rows;
         }
 
+        private async Task<List<InlineKeyboardButton[]>> GetLocationForecastWithTempButtons(Forecast locationForecast)
+        {
+            var buttonsList = await GetLocationForecastButtons(locationForecast);
+            var tempRow1 = locationForecast.Periods
+                .Take(5)
+                .Select(p => CreateInlineKeyboardButton($"{TempToString(p)}", "#"))
+                .Prepend(CreateInlineKeyboardButton("🌡℃", "#"));
+            var tempRow2 = locationForecast.Periods
+                .Skip(5)
+                .Take(5)
+                .Select(p => CreateInlineKeyboardButton($"{TempToString(p)}", "#"))
+                .Prepend(CreateInlineKeyboardButton("🌡℃", "#"));
+            buttonsList.Insert(3, tempRow1.ToArray());
+            buttonsList.Add(tempRow2.ToArray());
+            return buttonsList;
+        }
+
         private static string CreateCallbackDataWithForecastHistory(Location location, OnePeriodForecast p)
         {
             return JsonConvert.SerializeObject(
@@ -144,6 +161,11 @@ namespace PowAlertTelegramBot.Providers
         {
             var snowCm = decimal.ToInt32(p.SnowCM!.Value);
             return snowCm == 0 ? "-" : snowCm.ToString();
+        }
+        
+        private static string TempToString(OnePeriodForecast p)
+        {
+            return decimal.ToInt32((p.MaxTemp!.Value + p.MinTemp!.Value)/2).ToString();
         }
 
         public async Task<Response> GetLocationForecastsHistory(string locationId, DateTime forDate, int fromDaysBack)
