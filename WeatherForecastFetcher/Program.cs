@@ -77,6 +77,11 @@ namespace WeatherForecastFetcher
 
                     Log.Info($"Finished!\r\n Obtained forecasts for [{todayGotForecasts.Length}] location(s)");
                 }
+                catch (AerisTooManyRequestException e)
+                {
+                    Log.Error(e);
+                    break;
+                }
                 catch (Exception e)
                 {
                     Log.Error(e);

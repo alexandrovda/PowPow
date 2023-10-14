@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Globalization;
+using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
@@ -23,19 +24,23 @@ namespace WeatherForecastFetcher.AerisWeather
         {
             var client = new HttpClient();
             var periodsToGet = 14;
-            
+
             var request = new HttpRequestMessage
             {
                 Method = HttpMethod.Get,
-                RequestUri = new Uri($"https://aerisweather1.p.rapidapi.com/forecasts/{location.Latitude.ToString("G", CultureInfo.InvariantCulture)},{location.Longitude.ToString("G", CultureInfo.InvariantCulture)}?plimit={periodsToGet}"),
+                RequestUri =
+                    new Uri(
+                        $"https://aerisweather1.p.rapidapi.com/forecasts/{location.Latitude.ToString("G", CultureInfo.InvariantCulture)},{location.Longitude.ToString("G", CultureInfo.InvariantCulture)}?plimit={periodsToGet}"),
                 Headers =
                 {
-                    { "x-rapidapi-host", _rapidApiHost },
-                    { "x-rapidapi-key", _rapidApiApiKey },
+                    {"x-rapidapi-host", _rapidApiHost},
+                    {"x-rapidapi-key", _rapidApiApiKey},
                 }
             };
 
             using var responseString = await client.SendAsync(request);
+            if (responseString.StatusCode == HttpStatusCode.TooManyRequests)
+                throw new AerisTooManyRequestException(responseString.ToString());
             responseString.EnsureSuccessStatusCode();
             var body = await responseString.Content.ReadAsStringAsync();
             
