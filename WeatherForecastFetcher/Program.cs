@@ -48,9 +48,12 @@ namespace WeatherForecastFetcher
                         var forecastResponse = await weatherClient.GetForecast(location);
                         if (forecastResponse.StatusCode != HttpStatusCode.OK)
                         {
-                            Log.Error($"{forecastResponse.ErrorString}");
-                            if(forecastResponse.StatusCode == HttpStatusCode.TooManyRequests)
-                                Thread.Sleep(TimeSpan.FromHours(12));    
+                            Log.Error($"StatusCode: '{forecastResponse.StatusCode}', message: '{forecastResponse.ErrorString}'");
+                            if (forecastResponse.StatusCode == HttpStatusCode.TooManyRequests)
+                            {
+                                Log.Info("Waiting 12 hours for next request");
+                                Thread.Sleep(TimeSpan.FromHours(12));
+                            }
                             continue;
                         }
                         if (!forecastResponse.Response.Success)
