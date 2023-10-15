@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -27,7 +28,6 @@ namespace WeatherForecastFetcher
 
             while (true)
             {
-                var waitOnTooManyRequsts = false;
                 try
                 {
                     Log.Info("Starting to get forecasts");
@@ -42,13 +42,19 @@ namespace WeatherForecastFetcher
 
                     Log.Info($"Will get forecats for [{locationsToGetForecastToday.Length}] location(s)");
 
-                    var todayGotForecasts = locationsToGetForecastToday.Select(async location =>
+                    var todayGotForecastsCount = 0;
+                    foreach (var location in locationsToGetForecastToday)
                     {
                         var forecastResponse = await weatherClient.GetForecast(location);
                         if (!forecastResponse.Success)
-                            return null; //todo log
+                        {
+                            Log.Error($"{forecastResponse.Error}");
+                            continue;
+                        }
+
                         var locationForecast = forecastResponse.Data[0];
-                        return new Forecast
+                        
+                        var forecast = new Forecast
                         {
                             Interval = locationForecast.Interval,
                             LocationId = location.Id,
@@ -66,17 +72,11 @@ namespace WeatherForecastFetcher
                                 WindSpeedKPH = period.WindSpeedKph
                             }).ToList()
                         };
-                    }).ToArray();
-                    // ReSharper disable once CoVariantArrayConversion
-                    Task.WaitAll(todayGotForecasts);
-
-                    foreach (var forecast in todayGotForecasts.Select(task => task.Result)
-                                 .Where(forecast => forecast != null).ToArray())
-                    {
                         await weatherStorage.AddForecast(forecast);
+                        todayGotForecastsCount++;
                     }
 
-                    Log.Info($"Finished!\r\n Obtained forecasts for [{todayGotForecasts.Length}] location(s)");
+                    Log.Info($"Finished!\r\n Obtained forecasts for [{todayGotForecastsCount}] location(s)");
                 }
                 catch (AerisTooManyRequestException e)
                 {
@@ -89,7 +89,6 @@ namespace WeatherForecastFetcher
                     Log.Error(e);
                 }
 
-                // ReSharper disable once ConditionIsAlwaysTrueOrFalse
                 Thread.Sleep(TimeSpan.FromHours(1));
             }
             // ReSharper disable once FunctionNeverReturns
