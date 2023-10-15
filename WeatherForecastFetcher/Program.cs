@@ -78,12 +78,6 @@ namespace WeatherForecastFetcher
 
                     Log.Info($"Finished!\r\n Obtained forecasts for [{todayGotForecastsCount}] location(s)");
                 }
-                catch (AerisTooManyRequestException e)
-                {
-                    Log.Error(e);
-                    Thread.Sleep(TimeSpan.FromHours(12));    
-                    break;
-                }
                 catch (Exception e)
                 {
                     Log.Error(e);
