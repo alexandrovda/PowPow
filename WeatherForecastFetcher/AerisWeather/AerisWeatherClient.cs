@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Globalization;
-using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
@@ -39,9 +38,7 @@ namespace WeatherForecastFetcher.AerisWeather
             };
 
             using var responseString = await client.SendAsync(request);
-            if (responseString.StatusCode == HttpStatusCode.TooManyRequests)
-                throw new AerisTooManyRequestException(responseString.ToString());
-            responseString.EnsureSuccessStatusCode();
+
             var body = await responseString.Content.ReadAsStringAsync();
             
             var jsonSerializerSettings = new JsonSerializerSettings

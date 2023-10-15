@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -49,6 +48,8 @@ namespace WeatherForecastFetcher
                         if (!forecastResponse.Success)
                         {
                             Log.Error($"{forecastResponse.Error}");
+                            if(forecastResponse.Error.Code == ErrorCode.MaxhitsDaily)
+                                Thread.Sleep(TimeSpan.FromHours(12));    
                             continue;
                         }
 
