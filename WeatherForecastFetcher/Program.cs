@@ -16,6 +16,7 @@ namespace WeatherForecastFetcher
 
         static async Task Main()
         {
+            Log.Info("WeatherForecastFetcher started");
             var settingsProvider = new SettingsProvider("settings.json", "secrets.json");
             var settings = settingsProvider.GetSettings();
             var secrets = settingsProvider.GetSecrets();
@@ -26,7 +27,7 @@ namespace WeatherForecastFetcher
 
             while (true)
             {
-                var needRetry = false;
+                var waitOnTooManyRequsts = false;
                 try
                 {
                     Log.Info("Starting to get forecasts");
@@ -80,16 +81,16 @@ namespace WeatherForecastFetcher
                 catch (AerisTooManyRequestException e)
                 {
                     Log.Error(e);
+                    Thread.Sleep(TimeSpan.FromHours(12));    
                     break;
                 }
                 catch (Exception e)
                 {
                     Log.Error(e);
-                    //needRetry = true; //todo 
                 }
 
                 // ReSharper disable once ConditionIsAlwaysTrueOrFalse
-                Thread.Sleep(needRetry ? TimeSpan.FromSeconds(10) : TimeSpan.FromHours(1));
+                Thread.Sleep(TimeSpan.FromHours(1));
             }
             // ReSharper disable once FunctionNeverReturns
         }
