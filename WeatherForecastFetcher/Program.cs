@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Linq;
+using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using Core.Domain;
@@ -45,15 +46,20 @@ namespace WeatherForecastFetcher
                     foreach (var location in locationsToGetForecastToday)
                     {
                         var forecastResponse = await weatherClient.GetForecast(location);
-                        if (!forecastResponse.Success)
+                        if (forecastResponse.StatusCode != HttpStatusCode.OK)
                         {
-                            Log.Error($"{forecastResponse.Error}");
-                            if(forecastResponse.Error.Code == ErrorCode.MaxhitsDaily)
+                            Log.Error($"{forecastResponse.ErrorString}");
+                            if(forecastResponse.StatusCode == HttpStatusCode.TooManyRequests)
                                 Thread.Sleep(TimeSpan.FromHours(12));    
                             continue;
                         }
+                        if (!forecastResponse.Response.Success)
+                        {
+                            Log.Error($"{forecastResponse.Response.Error?.ToString() ?? "empty"}");
+                            continue;
+                        }
 
-                        var locationForecast = forecastResponse.Data[0];
+                        var locationForecast = forecastResponse.Response.Data[0];
                         
                         var forecast = new Forecast
                         {

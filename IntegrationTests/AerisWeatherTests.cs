@@ -25,9 +25,9 @@ namespace IntegrationTests
             var location = new Location {Latitude = 57.4497, Longitude = 59.9667};
             var forecast = await new AerisWeatherClient(_secrets.RapidApi.Host, _secrets.RapidApi.ApiKey).GetForecast(location);
             
-            forecast.Success.Should().BeTrue();
-            forecast.Data[0].Periods[0].Weather.Should().NotBeNullOrEmpty();
-            forecast.Data[0].Periods[0].ValidTime.Date.Should().Be(DateTime.Now.Date);
+            forecast.Response.Success.Should().BeTrue();
+            forecast.Response.Data[0].Periods[0].Weather.Should().NotBeNullOrEmpty();
+            forecast.Response.Data[0].Periods[0].ValidTime.Date.Should().Be(DateTime.Now.Date);
         }
     }
 }

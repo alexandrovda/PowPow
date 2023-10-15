@@ -19,7 +19,7 @@ namespace WeatherForecastFetcher.AerisWeather
             _rapidApiApiKey = rapidApiApiKey;
         }
 
-        public async Task<Response<LocationForecast>> GetForecast(Core.Domain.Location location)
+        public async Task<ApiResponse<AerisResponse<LocationForecast>>> GetForecast(Core.Domain.Location location)
         {
             var client = new HttpClient();
             var periodsToGet = 14;
@@ -45,9 +45,9 @@ namespace WeatherForecastFetcher.AerisWeather
             {
                 Converters = { new StringEnumConverter(typeof(SnakeCaseNamingStrategy))}
             };
-            var response = JsonConvert.DeserializeObject<Response<LocationForecast>>(body, jsonSerializerSettings);
+            var response = JsonConvert.DeserializeObject<AerisResponse<LocationForecast>>(body, jsonSerializerSettings);
             
-            return response;
+            return new ApiResponse<AerisResponse<LocationForecast>>(response, responseString.StatusCode, !responseString.IsSuccessStatusCode ? body : null);
         }
     }
 }

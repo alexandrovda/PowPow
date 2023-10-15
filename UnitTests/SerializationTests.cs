@@ -125,7 +125,7 @@ namespace UnitTests
             {
                 Converters = { new StringEnumConverter(typeof(SnakeCaseNamingStrategy)) },
             };
-            var result = JsonConvert.DeserializeObject<Response<ForecastData>>(ErrorResponse, settings);
+            var result = JsonConvert.DeserializeObject<AerisResponse<ForecastData>>(ErrorResponse, settings);
             result.Error.Code.Should().Be(ErrorCode.InvalidLocation);
         }
     }
