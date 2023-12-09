@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Core.Domain;
 using MongoDB.Bson;
+using MongoDB.Bson.Serialization;
 using MongoDB.Driver;
 
 namespace Core.Storage
@@ -16,6 +17,8 @@ namespace Core.Storage
         {
             IMongoClient mongoClient = new MongoClient(connectionString);
             _database = mongoClient.GetDatabase(dataBaseName);
+            
+            BsonSerializer.RegisterSerializer(typeof(DateTime), new MyMongoDbDateTimeSerializer());
         }
 
         public async Task<Forecast> GetForecastsForLocation(string locationId, DateTime? obtainedAt = null)

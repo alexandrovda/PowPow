@@ -31,7 +31,7 @@ namespace WeatherForecastFetcher.YrNo
             {
                 LocationId = location.Id,
                 ObtainedAt = DateTime.Now.Date,
-                Periods = locationForecast.dayIntervals.Select(interval =>
+                Periods = locationForecast.dayIntervals.Skip(1).Select(interval =>
                 {
                     var rainToSnowCoef = 10;
                     return new OnePeriodForecast
