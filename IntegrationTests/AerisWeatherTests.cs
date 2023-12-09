@@ -23,7 +23,7 @@ namespace IntegrationTests
         public async Task ShouldGetForecast()
         {
             var location = new Location {Latitude = 57.4497, Longitude = 59.9667};
-            var forecast = await new AerisWeatherClient(_secrets.RapidApi.Host, _secrets.RapidApi.ApiKey).GetForecast(location);
+            var forecast = await new AerisWeatherClient(_secrets.RapidApi.Host, _secrets.RapidApi.ApiKey).GetForecastResponse(location);
             
             forecast.Response.Success.Should().BeTrue();
             forecast.Response.Data[0].Periods[0].Weather.Should().NotBeNullOrEmpty();

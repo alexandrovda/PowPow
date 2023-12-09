@@ -84,8 +84,7 @@ namespace PowAlertTelegramBot.Handlers
                         TelegramCommands.Unsubscribe => await _userManager.SetUserSubscription(chat, false),
                         TelegramCommands.Start => new Response {Message = HelpMessage},
                         TelegramCommands.Help => new Response {Message = HelpMessage},
-                        _ => new Response
-                            {Message = "Неизвестная команда. Используй /help, чтобы ознакомиться с командами."}
+                        _ => new Response {Message = "Неизвестная команда. Используй /help, чтобы ознакомиться с командами."}
                     };
 
                     return response;

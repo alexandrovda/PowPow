@@ -126,18 +126,24 @@ namespace PowAlertTelegramBot.Providers
 
         private async Task<List<InlineKeyboardButton[]>> GetLocationForecastWithTempButtons(Forecast locationForecast)
         {
+            IEnumerable<InlineKeyboardButton> GetTemperatureRow(int skip, int take, Func<OnePeriodForecast, int?> temperatureGetter, string minMaxMark)
+            {
+                return locationForecast.Periods
+                    .Skip(skip)
+                    .Take(take)
+                    .Select(p => CreateInlineKeyboardButton($"{TempToString(temperatureGetter(p))}", "#"))
+                    .Prepend(CreateInlineKeyboardButton($"{minMaxMark}🌡℃", "#"));
+            }
+
             var buttonsList = await GetLocationForecastButtons(locationForecast);
-            var tempRow1 = locationForecast.Periods
-                .Take(5)
-                .Select(p => CreateInlineKeyboardButton($"{TempToString(p)}", "#"))
-                .Prepend(CreateInlineKeyboardButton("🌡℃", "#"));
-            var tempRow2 = locationForecast.Periods
-                .Skip(5)
-                .Take(5)
-                .Select(p => CreateInlineKeyboardButton($"{TempToString(p)}", "#"))
-                .Prepend(CreateInlineKeyboardButton("🌡℃", "#"));
+            var tempRow1 = GetTemperatureRow(0, 5, forecast => forecast.MaxTemp, "↑");
+            var tempRow2 = GetTemperatureRow(0, 5, forecast => forecast.MinTemp, "↓");
+            var tempRow3 = GetTemperatureRow(5, 5, forecast => forecast.MaxTemp, "↑");
+            var tempRow4 = GetTemperatureRow(5, 5, forecast => forecast.MinTemp, "↓");
             buttonsList.Insert(3, tempRow1.ToArray());
-            buttonsList.Add(tempRow2.ToArray());
+            buttonsList.Insert(4, tempRow2.ToArray());
+            buttonsList.Add(tempRow3.ToArray());
+            buttonsList.Add(tempRow4.ToArray());
             return buttonsList;
         }
 
@@ -163,9 +169,9 @@ namespace PowAlertTelegramBot.Providers
             return snowCm == 0 ? "-" : snowCm.ToString();
         }
         
-        private static string TempToString(OnePeriodForecast p)
+        private static string TempToString(int? temp)
         {
-            return decimal.ToInt32((p.MaxTemp!.Value + p.MinTemp!.Value)/2).ToString();
+            return $"{decimal.ToInt32(temp!.Value)}";
         }
 
         public async Task<Response> GetLocationForecastsHistory(string locationId, DateTime forDate, int fromDaysBack)

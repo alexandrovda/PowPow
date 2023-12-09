@@ -9,7 +9,7 @@ namespace Core.Domain
         public int? MinTemp { get; set; }
         public decimal? PrecipitationMM { get; set; }
         public decimal? SnowCM { get; set; }
-        public int? WindSpeedKPH { get; set; }
+        public int? WindSpeedMPS { get; set; }
         public string WindDir { get; set; }
         public long? SunriseAt { get; set; }
         public long? SunsetAt { get; set; }

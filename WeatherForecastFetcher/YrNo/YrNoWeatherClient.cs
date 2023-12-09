@@ -1,0 +1,75 @@
+﻿using System;
+using System.Globalization;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Threading.Tasks;
+using Core.Domain;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Converters;
+using Newtonsoft.Json.Serialization;
+
+namespace WeatherForecastFetcher.YrNo
+{
+    public class YrNoWeatherClient : IWeatherClient
+    {
+        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger("ForecastFetcher");
+
+        public async Task<Forecast> GetForecast(Location location)
+        {
+            var forecastResponse = await GetForecastResponse(location);
+
+            if (forecastResponse.StatusCode != HttpStatusCode.OK)
+            {
+                Log.Error($"StatusCode: '{forecastResponse.StatusCode}', message: '{forecastResponse.ErrorString}'");
+                throw new TooManyRequestsException();
+            }
+
+            var locationForecast = forecastResponse.Response;
+                        
+            var forecast = new Forecast
+            {
+                LocationId = location.Id,
+                ObtainedAt = DateTime.Now.Date,
+                Periods = locationForecast.dayIntervals.Select(interval => new OnePeriodForecast
+                {
+                    Date = interval.start,
+                    MaxTemp = Decimal.ToInt32(interval.temperature.max.Value),
+                    MinTemp = Decimal.ToInt32(interval.temperature.min.Value),
+                    PrecipitationMM = interval.precipitation.value,
+                    SnowCM = interval.precipitation.value * 10,
+                    WindSpeedMPS = Decimal.ToInt32(interval.wind.max.Value)
+                }).ToList()
+            };
+
+            return forecast;
+        }
+
+        public async Task<ApiResponse<YrNoResponse>> GetForecastResponse(Location location)
+        {
+            var client = new HttpClient();
+
+            var request = new HttpRequestMessage
+            {
+                Method = HttpMethod.Get,
+                RequestUri =
+                    new Uri(
+                        $"https://www.yr.no/api/v0/locations/{location.Latitude.ToString("G", CultureInfo.InvariantCulture)},{location.Longitude.ToString("G", CultureInfo.InvariantCulture)}/forecast")
+            };
+
+            using var responseString = await client.SendAsync(request);
+
+            var body = await responseString.Content.ReadAsStringAsync();
+
+            var jsonSerializerSettings = new JsonSerializerSettings
+            {
+                Converters = {new StringEnumConverter(typeof(SnakeCaseNamingStrategy))}
+            };
+            var response = JsonConvert.DeserializeObject<YrNoResponse>(body, jsonSerializerSettings);
+
+            var forecastResponse = new ApiResponse<YrNoResponse>(response, responseString.StatusCode,
+                !responseString.IsSuccessStatusCode ? body : null);
+            return forecastResponse;
+        }
+    }
+}
