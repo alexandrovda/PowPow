@@ -25,6 +25,7 @@ namespace PowAlertTelegramBot.Providers
         private readonly ILog _log;
         private readonly MongoStorage<Location> _locationStorage;
         private static readonly Response NoForecastYetResponse = new Response {Message = "Сегодня прогноз еще не получили, попробуй позже"};
+        private const int DaysToShow = 10;
 
         public PowderDayMessageProvider(IWeatherStorage weatherStorage, LocationDescriptionProvider locationDescriptionProvider, ILog log, MongoStorage<Location> locationStorage)
         {
@@ -46,14 +47,14 @@ namespace PowAlertTelegramBot.Providers
             }
 
             var filteredForecasts = forecasts
-                .Where(f => f.Periods.Take(10).Any(period => period.SnowCM >= desiredSnowCm))
+                .Where(f => f.Periods.Take(DaysToShow).Any(period => period.SnowCM >= desiredSnowCm))
                 .ToArray();
 
             if (favoriteLocations != null && favoriteLocations.Any())
                 filteredForecasts = filteredForecasts.Where(f => favoriteLocations.Contains(f.LocationId)).ToArray();
 
             var tasks = filteredForecasts
-                .OrderByDescending(f => f.Periods.Take(10).Sum(p => p.SnowCM))
+                .OrderByDescending(f => f.Periods.Take(DaysToShow).Sum(p => p.SnowCM))
                 .Select(async f => await GetLocationForecastButtons(f))
                 .ToArray();
 
@@ -91,22 +92,34 @@ namespace PowAlertTelegramBot.Providers
             var location = await _locationStorage.GetItem(locationForecast.LocationId);
             var header = await _locationDescriptionProvider.GetLocationButton(location.Id, $"{location.Name}👆");
 
-            var datesRow1 = locationForecast.Periods
+            var periods = locationForecast.Periods;
+            if (periods.Count < DaysToShow)
+            {
+                foreach (var _ in Enumerable.Range(0, DaysToShow-periods.Count))
+                {
+                    periods.Add(new OnePeriodForecast
+                    {
+                        Date = periods.Last().Date.AddDays(1),
+                    });    
+                }
+            }
+            
+            var datesRow1 = periods
                 .Take(5)
                 .Select(p => CreateInlineKeyboardButton($"{p.Date:dd.MM}", "#"))
                 .Prepend(CreateInlineKeyboardButton("📅", "#"));
-            var snowRow1 = locationForecast.Periods
+            var snowRow1 = periods
                 .Take(5)
                 .Select(p => CreateInlineKeyboardButton(
                     $"{SnowCmToString(p)}",
                     CreateCallbackDataWithForecastHistory(location, p)))
                 .Prepend(CreateInlineKeyboardButton("❄👆", "#"));
-            var datesRow2 = locationForecast.Periods
+            var datesRow2 = periods
                 .Skip(5)
                 .Take(5)
                 .Select(p => CreateInlineKeyboardButton($"{p.Date:dd.MM}", "#"))
                 .Prepend(CreateInlineKeyboardButton("📅", "#"));
-            var snowRow2 = locationForecast.Periods
+            var snowRow2 = periods
                 .Skip(5)
                 .Take(5)
                 .Select(p => CreateInlineKeyboardButton($"{SnowCmToString(p)}",
@@ -165,12 +178,16 @@ namespace PowAlertTelegramBot.Providers
 
         private static string SnowCmToString(OnePeriodForecast p)
         {
+            if (!p.SnowCM.HasValue)
+                return "-";
             var snowCm = decimal.ToInt32(p.SnowCM!.Value);
             return snowCm == 0 ? "-" : snowCm.ToString();
         }
         
         private static string TempToString(int? temp)
         {
+            if (!temp.HasValue)
+                return "-";
             return $"{decimal.ToInt32(temp!.Value)}";
         }
 

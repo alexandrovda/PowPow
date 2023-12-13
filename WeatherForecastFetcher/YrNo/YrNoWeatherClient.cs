@@ -34,13 +34,14 @@ namespace WeatherForecastFetcher.YrNo
                 Periods = locationForecast.dayIntervals.Skip(1).Select(interval =>
                 {
                     var rainToSnowCoef = 10;
+                    var averageTemp = (interval.temperature.max.Value + interval.temperature.min.Value) / 2;
                     return new OnePeriodForecast
                     {
                         Date = interval.start,
                         MaxTemp = Decimal.ToInt32(interval.temperature.max.Value),
                         MinTemp = Decimal.ToInt32(interval.temperature.min.Value),
                         PrecipitationMM = interval.precipitation.value,
-                        SnowCM = interval.precipitation.value * rainToSnowCoef / 10, //перевод из мм жидких осадклв в см снега 
+                        SnowCM = averageTemp < 0 ? interval.precipitation.value * rainToSnowCoef / 10 : 0, //перевод из мм жидких осадклв в см снега 
                         WindSpeedMPS = Decimal.ToInt32(interval.wind.max.Value)
                     };
                 }).ToList()
