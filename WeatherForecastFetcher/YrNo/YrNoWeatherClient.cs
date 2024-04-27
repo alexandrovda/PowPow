@@ -34,7 +34,7 @@ namespace WeatherForecastFetcher.YrNo
                 Periods = locationForecast.dayIntervals.Skip(1).Select(interval =>
                 {
                     var rainToSnowCoef = 10;
-                    var averageTemp = (interval.temperature.max.Value + interval.temperature.min.Value) / 2;
+                    var averageTemp = (decimal.ToInt32(interval.temperature.max.Value) + Decimal.ToInt32(interval.temperature.min.Value)) / 2;
                     return new OnePeriodForecast
                     {
                         Date = interval.start,
