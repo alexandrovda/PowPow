@@ -76,7 +76,7 @@ namespace PowAlertTelegramBot.Providers
 
         private static string GetLocationLink(Location location)
         {
-            return $"https://opentopomap.ru/#map=14/{location.Latitude.ToString(CultureInfo.InvariantCulture)}/{location.Longitude.ToString(CultureInfo.InvariantCulture)}";
+            return $"https://opentopomap.org/#map=14/{location.Latitude.ToString(CultureInfo.InvariantCulture)}/{location.Longitude.ToString(CultureInfo.InvariantCulture)}";
         }
     }
 
