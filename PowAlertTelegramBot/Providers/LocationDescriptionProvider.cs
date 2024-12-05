@@ -21,7 +21,7 @@ namespace PowAlertTelegramBot.Providers
             _userManager = userManager;
         }
         
-        public async Task<Response> GetLocations(long userId)
+        public async Task<TextResponse> GetLocations(long userId)
         {
             var favoriteLocations = await _userManager.GetUserFavoriteLocations(userId); 
             
@@ -46,7 +46,7 @@ namespace PowAlertTelegramBot.Providers
                     };
                 });
             
-            return new Response{Message = "🏔Список гор🏔", Keyboard = new InlineKeyboardMarkup(buttons)};
+            return new TextResponse{Message = "🏔Список гор🏔", Keyboard = new InlineKeyboardMarkup(buttons)};
         }
 
         private static InlineKeyboardButton GetLocationButton(Location location, string text = null)

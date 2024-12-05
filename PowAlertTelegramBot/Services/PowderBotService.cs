@@ -57,18 +57,27 @@ namespace PowAlertTelegramBot.Services
                 var response = await _updateHandler.HandleUpdate(update);
                 if(response == null)
                     return;
-                if (string.IsNullOrEmpty(response.Message))
+                switch (response)
                 {
-                    _log.Error("Hmmm, empty message to responde");
-                    response = new Response {Message = ErrorMessage};
-                }
+                    case TextResponse textResponse:
+                        if (string.IsNullOrEmpty(textResponse.Message))
+                        {
+                            _log.Error("Hmmm, empty message to responde");
+                            response = new TextResponse {Message = ErrorMessage};
+                        }
 
-                await _messageService.SendTextMessage(response, chatId, cancellationToken);
+                        await _messageService.SendTextMessage(textResponse, chatId, cancellationToken);
+                        break;
+                    case ImageResponse imageResponse:
+                        await _messageService.SendImageMessage(imageResponse, chatId, cancellationToken);
+                        break;
+                }
+                
             }
             catch (Exception e)
             {
                 _log.Error(e);
-                await _messageService.SendTextMessage(new Response {Message = ErrorMessage}, chatId, cancellationToken);
+                await _messageService.SendTextMessage(new TextResponse {Message = ErrorMessage}, chatId, cancellationToken);
             }
         }
 

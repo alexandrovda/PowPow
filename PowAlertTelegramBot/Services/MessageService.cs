@@ -18,11 +18,11 @@ namespace PowAlertTelegramBot.Services
             _telegramBotClient = telegramBotClient;
         }
 
-        public async Task SendTextMessage(Response response, long chatId, CancellationToken cancellationToken)
+        public async Task SendTextMessage(TextResponse textResponse, long chatId, CancellationToken cancellationToken)
         {
-            response.Message = EscapeMarkDown2ReservedSymbols(response.Message);
+            textResponse.Message = EscapeMarkDown2ReservedSymbols(textResponse.Message);
 
-            var result = SplitByMaxKeyboardLength(response).ToArray();
+            var result = SplitByMaxKeyboardLength(textResponse).ToArray();
             foreach (var res in result)
             {
                 await _telegramBotClient.SendTextMessageAsync(chatId,
@@ -33,21 +33,28 @@ namespace PowAlertTelegramBot.Services
             }
         }
         
-        private static IEnumerable<Response> SplitByMaxKeyboardLength(Response response)
+        public async Task SendImageMessage(ImageResponse response, long chatId, CancellationToken cancellationToken)
         {
-            if (response.Keyboard == null || response.Keyboard.InlineKeyboard.Count() <= MaxKeyboardLength)
+             await _telegramBotClient.SendPhotoAsync(chatId,
+                    response.ImageUrl,
+                    cancellationToken: cancellationToken);
+        }
+        
+        private static IEnumerable<TextResponse> SplitByMaxKeyboardLength(TextResponse textResponse)
+        {
+            if (textResponse.Keyboard == null || textResponse.Keyboard.InlineKeyboard.Count() <= MaxKeyboardLength)
             {
-                yield return response;
+                yield return textResponse;
                 yield break;
             }
 
-            for (var i = 0; i < response.Keyboard.InlineKeyboard.Count(); i+=MaxKeyboardLength)
+            for (var i = 0; i < textResponse.Keyboard.InlineKeyboard.Count(); i+=MaxKeyboardLength)
             {
-                var text = i == 0 ? response.Message : "\\.\\.\\.";
-                yield return new Response
+                var text = i == 0 ? textResponse.Message : "\\.\\.\\.";
+                yield return new TextResponse
                 {
                     Message = text,
-                    Keyboard = new InlineKeyboardMarkup(response.Keyboard.InlineKeyboard.Skip(i).Take(MaxKeyboardLength))
+                    Keyboard = new InlineKeyboardMarkup(textResponse.Keyboard.InlineKeyboard.Skip(i).Take(MaxKeyboardLength))
                 };
             }
         }

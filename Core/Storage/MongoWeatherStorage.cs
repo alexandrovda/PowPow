@@ -35,6 +35,13 @@ namespace Core.Storage
                 .Find(forecast => forecast.ObtainedAt == obtainedAt)
                 .ToListAsync();
         }
+        
+        public Task<List<Forecast>> GetForecastsFromDateForLocation(string locationId, DateTime dateFrom)
+        {
+            return _database.GetCollection<Forecast>("forecast")
+                .Find(forecast => forecast.LocationId == locationId && forecast.ObtainedAt >= dateFrom.Date)
+                .ToListAsync();
+        }
 
         public Task AddForecast(Forecast forecast)
         {

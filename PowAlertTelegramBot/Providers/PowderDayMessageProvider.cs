@@ -14,9 +14,10 @@ namespace PowAlertTelegramBot.Providers
 {
     public interface IPowderDayMessageProvider
     {
-        Task<Response> GetPowderDaysMessage(decimal? desiredSnowCm, List<string> favoriteLocations, bool withNoSnowMessage = false);
-        Task<Response> GetLocationForecastsHistory(string locationId, DateTime forDate, int fromDaysBack);
-        public Task<Response> GetLocationForecast(string locationId);
+        Task<TextResponse> GetPowderDaysMessage(decimal? desiredSnowCm, List<string> favoriteLocations, bool withNoSnowMessage = false);
+        Task<TextResponse> GetLocationForecastsHistory(string locationId, DateTime forDate, int fromDaysBack);
+        public Task<TextResponse> GetLocationForecast(string locationId);
+        public Task<ImageResponse> GetLocationSnowFallHistory(string locationId);
     }
     class PowderDayMessageProvider : IPowderDayMessageProvider
     {
@@ -24,7 +25,7 @@ namespace PowAlertTelegramBot.Providers
         private readonly LocationDescriptionProvider _locationDescriptionProvider;
         private readonly ILog _log;
         private readonly MongoStorage<Location> _locationStorage;
-        private static readonly Response NoForecastYetResponse = new Response {Message = "Сегодня прогноз еще не получили, попробуй позже"};
+        private static readonly TextResponse NoForecastYetTextResponse = new TextResponse {Message = "Сегодня прогноз еще не получили, попробуй позже"};
         private const int DaysToShow = 10;
 
         public PowderDayMessageProvider(IWeatherStorage weatherStorage, LocationDescriptionProvider locationDescriptionProvider, ILog log, MongoStorage<Location> locationStorage)
@@ -35,7 +36,7 @@ namespace PowAlertTelegramBot.Providers
             _locationStorage = locationStorage;
         }
 
-        public async Task<Response> GetPowderDaysMessage(decimal? desiredSnowCm, List<string> favoriteLocations,
+        public async Task<TextResponse> GetPowderDaysMessage(decimal? desiredSnowCm, List<string> favoriteLocations,
             bool withNoSnowMessage = false)
         {
             var obtainedAt = DateTime.Now.Date;
@@ -43,7 +44,7 @@ namespace PowAlertTelegramBot.Providers
             _log.Info($"At [{obtainedAt}] we had [{forecasts.Count}] forecasts");
             if (forecasts.Count == 0)
             {
-                return NoForecastYetResponse; //todo not for notification
+                return NoForecastYetTextResponse; //todo not for notification
             }
 
             var filteredForecasts = forecasts
@@ -59,28 +60,28 @@ namespace PowAlertTelegramBot.Providers
                 .ToArray();
 
             if (withNoSnowMessage && !tasks.Any())
-                return new Response {Message = "Снега пока не обещают, но вы держитесь!"};
+                return new TextResponse {Message = "Снега пока не обещают, но вы держитесь!"};
 
             var buttons = tasks.SelectMany(t => t.Result).ToArray();
 
-            return new Response
+            return new TextResponse
             {
                 Message = $"Прогноз снегопадов от {obtainedAt:dd.MM} в порядке уменьшения количества выпадающего снега:",
                 Keyboard = new InlineKeyboardMarkup(buttons)
             };
         }
 
-        public async Task<Response> GetLocationForecast(string locationId)
+        public async Task<TextResponse> GetLocationForecast(string locationId)
         {
             var location = await _locationStorage.GetItem(locationId);
             var forecast = await _weatherStorage.GetForecastsForLocation(locationId, DateTime.Now.Date);
             if (forecast == null)
             {
-                return NoForecastYetResponse; //todo not for notification
+                return NoForecastYetTextResponse; //todo not for notification
             }
             var buttons = await GetLocationForecastWithTempButtons(forecast);
 
-            return new Response
+            return new TextResponse
             {
                 Message = $"Прогноз снегопадов для 🏔{location.Name}🏔 от {forecast.ObtainedAt:dd.MM}:",
                 Keyboard = new InlineKeyboardMarkup(buttons)
@@ -191,7 +192,7 @@ namespace PowAlertTelegramBot.Providers
             return $"{decimal.ToInt32(temp!.Value)}";
         }
 
-        public async Task<Response> GetLocationForecastsHistory(string locationId, DateTime forDate, int fromDaysBack)
+        public async Task<TextResponse> GetLocationForecastsHistory(string locationId, DateTime forDate, int fromDaysBack)
         {
             var location = await _locationStorage.GetItem(locationId);
             var range = Enumerable.Range(0, fromDaysBack).ToArray();
@@ -213,7 +214,7 @@ namespace PowAlertTelegramBot.Providers
             var snowRow = dateForecastHistory
                 .Select(x => CreateInlineKeyboardButton($"{decimal.ToInt32(x.SnowCM!.Value)}", "#"))
                 .Prepend(CreateInlineKeyboardButton("❄", "#"));
-            return new Response
+            return new TextResponse
             {
                 Message = $"🏔{location.Name}🏔 \r\nДинамика изменения прогноза снегопада\\(см\\) за последние {fromDaysBack} дней на {forDate:dd.MM}:",
                 Keyboard = new InlineKeyboardMarkup(new[]
@@ -221,6 +222,66 @@ namespace PowAlertTelegramBot.Providers
                     daysRow.ToArray(),
                     snowRow.ToArray()
                 })
+            };
+        }
+
+        public async Task<ImageResponse> GetLocationSnowFallHistory(string locationId)
+        {
+            var location = await _locationStorage.GetItem(locationId);
+            var firstOfSeptember = new DateTime(DateTime.Now.Date.Year, 9, 1);
+            var forecastHistory = await _weatherStorage.GetForecastsFromDateForLocation(locationId, firstOfSeptember);
+            
+            var dateForecastHistory = forecastHistory
+                .Where(x => x != null && x.Periods.Any())
+                .Select(h => h.Periods.OrderBy(x => x.Date).First())
+                .Select(p => new
+                {
+                    p.Date.Date,
+                    p.SnowCM,
+                    p.MaxTemp,
+                    p.MinTemp,
+                    avarageTemp = (p.MaxTemp + p.MinTemp) / 2
+                })
+                .OrderBy(x => x.Date)
+                .SkipWhile(x => x.SnowCM < 1)
+                .ToArray();
+
+            return new ImageResponse
+            {
+                ImageUrl = "https://quickchart.io/chart?c=" + 
+                           "{" +
+                                "type:'bar',"+ 
+                                "data:" +
+                                "{" +
+                                    "labels:" + $"[{string.Join(',', dateForecastHistory.Select(x => $"'{x.Date:d}'"))}]," +
+                                    "datasets:" +
+                                    "[" +
+                                        "{" +
+                                            "label:" + "'Snow(cm)'," + 
+                                            "data:" + $"[{string.Join(',', dateForecastHistory.Select(x => $"{(int)x.SnowCM}"))}]" + 
+                                        "}," +
+                                        "{" +
+                                            "type: 'line'," +
+                                            "fill: false," +
+                                            "borderWidth: 2," +
+                                            "radius: 1," +
+                                            "borderColor: 'rgb(200, 0, 0)'," +
+                                            "label:" + "'Max temperature(°C)'," + 
+                                            "data:" + $"[{string.Join(',', dateForecastHistory.Select(x => $"{(int)x.MaxTemp}"))}]" + 
+                                        "}," +
+                                        "{" +
+                                            "type: 'line'," +
+                                            "fill: false," +
+                                            "borderWidth: 2," +
+                                            "radius: 1," +
+                                            "borderColor: 'rgb(0, 0, 200)'," +
+                                            "label:" + "'Min temperature(°C)'," + 
+                                            "data:" + $"[{string.Join(',', dateForecastHistory.Select(x => $"{(int)x.MinTemp}"))}]" + 
+                                        "}" +
+                                    "]" +
+                                "}," +
+                                "options: {title: {display: true,text: "+ $"'{location.Name} - Total(cm):{dateForecastHistory.Sum(x => x.SnowCM)}'" + "}}" +
+                           "}"
             };
         }
     }

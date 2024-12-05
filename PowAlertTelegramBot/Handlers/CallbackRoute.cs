@@ -5,6 +5,7 @@
         GetLocationStuff,
         GetLocationForecast,
         GetLocationDateForecastHistory,
-        FlipLocationFavorite
+        FlipLocationFavorite,
+        GetLocationSnowFallHistory
     }
 }

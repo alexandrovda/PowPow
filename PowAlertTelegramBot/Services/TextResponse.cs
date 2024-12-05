@@ -2,7 +2,7 @@
 
 namespace PowAlertTelegramBot.Services
 {
-    public class Response
+    public class TextResponse : IResponse
     {
         public string Message;
         public InlineKeyboardMarkup Keyboard;

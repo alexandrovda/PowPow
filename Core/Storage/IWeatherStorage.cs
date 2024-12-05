@@ -10,6 +10,9 @@ namespace Core.Storage
         Task<Forecast> GetForecastsForLocation(string locationId, DateTime? obtainedAt = null);
 
         Task<List<Forecast>> GetForecasts(DateTime obtainedAt);
+
+        Task<List<Forecast>> GetForecastsFromDateForLocation(string locationId, DateTime dateFrom);
+        
         Task AddForecast(Forecast forecast);
 
         PowderDay GetPowderDay(Location location, DateTime date);

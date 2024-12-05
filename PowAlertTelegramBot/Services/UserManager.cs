@@ -33,7 +33,7 @@ namespace PowAlertTelegramBot.Services
             return _userStorage.UpdateItem(user);
         }
 
-        public async Task<Response> SetUserSubscription(Chat chat, bool subscribe)
+        public async Task<TextResponse> SetUserSubscription(Chat chat, bool subscribe)
         {
             var successMessage = subscribe
                 ? "Подписали на рассылку прогноза ❄️❄️❄️"
@@ -58,7 +58,7 @@ namespace PowAlertTelegramBot.Services
             {
                 if (user.Subscribed == subscribe)
                 {
-                    return new Response {Message = successMessage};
+                    return new TextResponse {Message = successMessage};
                 }
 
                 user.Subscribed = subscribe;
@@ -67,7 +67,7 @@ namespace PowAlertTelegramBot.Services
 
             _log.Info($"User [{chat.Id}:{chat.Username}_{chat.FirstName}_{chat.LastName}] subscription changed to [{subscribe}]"); //todo move to infra code
             
-            return new Response {Message = successMessage};
+            return new TextResponse {Message = successMessage};
         }
 
         public async Task<User> GetOrAddUser(Chat chat)

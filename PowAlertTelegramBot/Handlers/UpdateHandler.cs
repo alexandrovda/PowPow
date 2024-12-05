@@ -56,7 +56,7 @@ namespace PowAlertTelegramBot.Handlers
             _locationStorage = locationStorage;
         }
 
-        public async Task<Response> HandleUpdate([NotNull]Update update)
+        public async Task<IResponse> HandleUpdate([NotNull]Update update)
         {
             switch (update.Type)
             {
@@ -82,9 +82,9 @@ namespace PowAlertTelegramBot.Handlers
                             .GetPowderDaysMessage(_settings.Snow!.DesiredSnowCm, user.FavoriteLocationIds, true), //todo do not send notification if forecast was requested before
                         TelegramCommands.Subscribe => await _userManager.SetUserSubscription(chat, true),
                         TelegramCommands.Unsubscribe => await _userManager.SetUserSubscription(chat, false),
-                        TelegramCommands.Start => new Response {Message = HelpMessage},
-                        TelegramCommands.Help => new Response {Message = HelpMessage},
-                        _ => new Response {Message = "Неизвестная команда. Используй /help, чтобы ознакомиться с командами."}
+                        TelegramCommands.Start => new TextResponse {Message = HelpMessage},
+                        TelegramCommands.Help => new TextResponse {Message = HelpMessage},
+                        _ => new TextResponse {Message = "Неизвестная команда. Используй /help, чтобы ознакомиться с командами."}
                     };
 
                     return response;
@@ -120,14 +120,22 @@ namespace PowAlertTelegramBot.Handlers
                                 CallbackData = JsonConvert.SerializeObject(new CallbackData
                                     {R = CallbackRoute.GetLocationForecast, Id = locationId})
                             };
-                            return new Response
+                            
+                            var locationSnowFallHistoryButton = new InlineKeyboardButton("📈 История")
+                            {
+                                CallbackData = JsonConvert.SerializeObject(new CallbackData
+                                    {R = CallbackRoute.GetLocationSnowFallHistory, Id = locationId})
+                            };
+                            
+                            return new TextResponse
                             {
                                 Message = $"🏔{loc.name}🏔", Keyboard = new InlineKeyboardMarkup(new[]
                                 {
                                     new[] {map, windy},
                                     forecastButtons.ToArray(),
                                     webcamButtons?.ToArray(),
-                                    new[] {forecastHistoryButton}
+                                    new[] {forecastHistoryButton},
+                                    new[] {locationSnowFallHistoryButton}
                                 }
                                     .Where(r => r != null)
                                     .ToArray())
@@ -142,6 +150,8 @@ namespace PowAlertTelegramBot.Handlers
                             await _userManager.FlipUserFavoriteLocation(chat.Id, data.Id);
                             return await _locationDescriptionProvider.GetLocations(chat.Id);
                         }
+                        case CallbackRoute.GetLocationSnowFallHistory:
+                            return await _powderDayMessageProvider.GetLocationSnowFallHistory(data.Id);
                         default:
                             throw new ArgumentOutOfRangeException();
                     }
