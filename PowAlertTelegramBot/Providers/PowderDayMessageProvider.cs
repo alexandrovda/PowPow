@@ -228,7 +228,8 @@ namespace PowAlertTelegramBot.Providers
         public async Task<ImageResponse> GetLocationSnowFallHistory(string locationId)
         {
             var location = await _locationStorage.GetItem(locationId);
-            var firstOfSeptember = new DateTime(DateTime.Now.Date.Year, 9, 1);
+            var year = DateTime.Now.Date.Month < 9 ? DateTime.Now.Date.Year - 1 : DateTime.Now.Date.Year;
+            var firstOfSeptember = new DateTime(year, 9, 1);
             var forecastHistory = await _weatherStorage.GetForecastsFromDateForLocation(locationId, firstOfSeptember);
             
             var dateForecastHistory = forecastHistory
