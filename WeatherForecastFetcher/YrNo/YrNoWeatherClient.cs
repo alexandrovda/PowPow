@@ -59,12 +59,17 @@ namespace WeatherForecastFetcher.YrNo
                 Method = HttpMethod.Get,
                 RequestUri =
                     new Uri(
-                        $"https://www.yr.no/api/v0/locations/{location.Latitude.ToString("G", CultureInfo.InvariantCulture)},{location.Longitude.ToString("G", CultureInfo.InvariantCulture)}/forecast")
+                        $"https://www.yr.no/api/v0/locations/{location.Latitude.ToString("###.####", CultureInfo.InvariantCulture)},{location.Longitude.ToString("###.####", CultureInfo.InvariantCulture)}/forecast")
             };
+            
+            request.Headers.TryAddWithoutValidation("User-Agent",
+                "https://t.me/powalertbot d.alexandrov12@gmail.com");
 
-            using var responseString = await client.SendAsync(request);
+            using var responseMessage = await client.SendAsync(request);
+            if (!responseMessage.IsSuccessStatusCode)
+                throw new TooManyRequestsException($"Got error response: '{responseMessage}");
 
-            var body = await responseString.Content.ReadAsStringAsync();
+            var body = await responseMessage.Content.ReadAsStringAsync();
 
             var jsonSerializerSettings = new JsonSerializerSettings
             {
@@ -72,8 +77,8 @@ namespace WeatherForecastFetcher.YrNo
             };
             var response = JsonConvert.DeserializeObject<YrNoResponse>(body, jsonSerializerSettings);
 
-            var forecastResponse = new ApiResponse<YrNoResponse>(response, responseString.StatusCode,
-                !responseString.IsSuccessStatusCode ? body : null);
+            var forecastResponse = new ApiResponse<YrNoResponse>(response, responseMessage.StatusCode,
+                !responseMessage.IsSuccessStatusCode ? body : null);
             return forecastResponse;
         }
     }

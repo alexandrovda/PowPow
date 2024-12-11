@@ -33,36 +33,35 @@ namespace WeatherForecastFetcher
 
                     var locations = await locationStorage.GetAllItems();
                     var forecastsGotToday = await weatherStorage.GetForecasts(DateTime.Now.Date);
-                    var locationsToGetForecastToday = locations
-                        .Where(location => forecastsGotToday
-                            .Select(forecast => forecast.LocationId)
-                            .All(id => id != location.Id))
-                        .ToArray();
 
-                    Log.Info($"Will get forecats for [{locationsToGetForecastToday.Length}] location(s)");
-
-                    var todayGotForecastsCount = 0;
-                    foreach (var location in locationsToGetForecastToday)
+                    foreach (var location in locations)
                     {
-                        try
-                        {
-                            var forecast = await _weatherClient.GetForecast(location);
-                        
-                            await weatherStorage.AddForecast(forecast);
-                            todayGotForecastsCount++;
-                        }
-                        catch (ClientException)
-                        {
-                        }
-                    }
 
-                    Log.Info($"Finished!\r\n Obtained forecasts for [{todayGotForecastsCount}] location(s)");
+                        var forecast = await _weatherClient.GetForecast(location);
+                        var todayForecast = forecastsGotToday.FirstOrDefault(f => f.LocationId == location.Id);
+                        switch (todayForecast)
+                        {
+                            case null:
+                                await weatherStorage.AddForecast(forecast);
+                                Log.Info($"Added forecast for [{location.Name}]");
+                                break;
+                            default:
+                                forecast.Id = todayForecast.Id;
+                                await weatherStorage.UpdateForecast(forecast);
+                                Log.Info($"Updated forecast for [{location.Name}]");
+                                break;
+                        }
+
+                    }
                 }
                 catch (Exception e)
                 {
                     Log.Error(e);
-                }   
+                    if (e is TooManyRequestsException)
+                        throw;
+                }
 
+                Log.Info("Going to sleep for an hour");
                 Thread.Sleep(TimeSpan.FromHours(1));
             }
             // ReSharper disable once FunctionNeverReturns

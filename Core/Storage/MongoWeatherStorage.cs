@@ -48,6 +48,18 @@ namespace Core.Storage
             forecast.Id = ObjectId.GenerateNewId().ToString();
             return _database.GetCollection<Forecast>("forecast").InsertOneAsync(forecast);
         }
+        
+        public Task UpdateForecast(Forecast forecast)
+        {
+            if (forecast.Id == null)
+            {
+                throw new InvalidOperationException("Updating forecast with null Id");
+            }
+
+            var updateDefinition = Builders<Forecast>.Update.Set(f => f.Periods, forecast.Periods);
+            return _database.GetCollection<Forecast>("forecast")
+                .UpdateOneAsync(f => f.Id == forecast.Id, updateDefinition);
+        }
 
         public PowderDay GetPowderDay(Location location, DateTime date)
         {
