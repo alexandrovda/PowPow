@@ -41,6 +41,7 @@ namespace PowAlertTelegramBot.Providers
         {
             var obtainedAt = DateTime.Now.Date;
             var forecasts = await _weatherStorage.GetForecasts(obtainedAt);
+            forecasts = forecasts.Where(x => x.Periods.OrderByDescending(p => p.Date).First().Date >= DateTime.Now.Date).ToList(); //почему-то yr.no отдает данные за сильно старые дни. Берем прогноз, только если самая поздняя дата в прогнозе больше и равна текущей
             _log.Info($"At [{obtainedAt}] we had [{forecasts.Count}] forecasts");
             if (forecasts.Count == 0)
             {

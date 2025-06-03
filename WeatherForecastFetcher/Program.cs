@@ -58,7 +58,7 @@ namespace WeatherForecastFetcher
                 {
                     Log.Error(e);
                     if (e is TooManyRequestsException)
-                        throw;
+                        Thread.Sleep(TimeSpan.FromHours(8));
                 }
 
                 Log.Info("Going to sleep for an hour");
