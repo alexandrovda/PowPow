@@ -7,8 +7,8 @@
 | 1. Анализ текущего состояния | [01-current-state.md](01-current-state.md) | На согласовании |
 | 2. Цели развития | [02-product-goals.md](02-product-goals.md) | Согласовано; на рассмотрении в PR |
 | 3. Требования | [03-requirements.md](03-requirements.md) | 535 требований согласованы; на рассмотрении в PR |
-| 4. Gap Analysis | `04-gap-analysis.md` | Следующий этап |
-| 5. Архитектура | `05-architecture.md`, `adr/` | Запланирован |
+| 4. Gap Analysis | [04-gap-analysis.md](04-gap-analysis.md) | Проект на согласовании |
+| 5. Архитектура | `05-architecture.md`, `adr/` | После согласования Gap Analysis |
 | 6. План реализации | `06-implementation-plan.md` | Запланирован |
 | 7–8. Реализация, проверка и эксплуатация | `07-deployment.md` | Запланирован |
 
