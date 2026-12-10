@@ -9,7 +9,7 @@
 | 3. Требования | [03-requirements.md](03-requirements.md) | 536 требований (DATA-41 добавлен); на рассмотрении в PR |
 | 4. Gap Analysis | [04-gap-analysis.md](04-gap-analysis.md) | Согласовано; трассировка обновлена до 536 ID |
 | 5. Архитектура | [05-architecture.md](05-architecture.md), [покрытие требований](05-requirements-coverage.md), [ADR](adr/README.md), [схемы](diagrams/README.md) | K3 согласован концептуально; V1–V6 не подтверждены |
-| 6. План реализации | `06-implementation-plan.md` | Запланирован |
+| 6. План реализации | [06-implementation-plan.md](06-implementation-plan.md), [backlog R1](backlog/README.md), [трассировка](06-requirements-to-tasks.md) | Согласована декомпозиция 69 задач; реализация не начата |
 | 7–8. Реализация, проверка и эксплуатация | `07-deployment.md` | Запланирован |
 
 ## Принципы работы
