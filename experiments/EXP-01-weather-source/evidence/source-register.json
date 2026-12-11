@@ -1,0 +1,83 @@
+[
+  {
+    "original_path": "ecmwf.txt",
+    "url": "https://open-meteo.com/en/docs/ecmwf-api",
+    "retrieved": "Retrieved UTC: 2026-12-11T13:47:25.812961+00:00",
+    "original_sha256": "7f2cb23b55df4f0b550b11a0d220f219b84773bfa7ad40886eefc3baf8d408e7",
+    "rights": "Права на публичное распространение этой копии отдельно не подтверждены; копия исключена.",
+    "summary_path": "sources/ecmwf.md"
+  },
+  {
+    "original_path": "forecast.txt",
+    "url": "https://open-meteo.com/en/docs",
+    "retrieved": "Retrieved UTC: 2026-12-11T13:47:27.655339+00:00",
+    "original_sha256": "7256cb3247cc658653c92f095cbc618a900953c32230ab65095ec64ed89f82f2",
+    "rights": "Права на публичное распространение этой копии отдельно не подтверждены; копия исключена.",
+    "summary_path": "sources/forecast.md"
+  },
+  {
+    "original_path": "licence.txt",
+    "url": "https://open-meteo.com/en/licence",
+    "retrieved": "Retrieved UTC: 2026-12-11T13:47:24.165896+00:00",
+    "original_sha256": "e0e525173fb2970e9fb611ddc009d4fe573ee891a5d67cd5fe003c5edf0f8f99",
+    "rights": "Права на публичное распространение этой копии отдельно не подтверждены; копия исключена.",
+    "summary_path": "sources/licence.md"
+  },
+  {
+    "original_path": "pricing.txt",
+    "url": "https://open-meteo.com/en/pricing",
+    "retrieved": "Retrieved UTC: 2026-12-11T13:47:24.672898+00:00",
+    "original_sha256": "e703901f0bc3cc2e1f9bf97f966815dcd71557e3dea65bd8dd6c2c63c1d92cb9",
+    "rights": "Права на публичное распространение этой копии отдельно не подтверждены; копия исключена.",
+    "summary_path": "sources/pricing.md"
+  },
+  {
+    "original_path": "terms.txt",
+    "url": "https://open-meteo.com/en/terms",
+    "retrieved": "Retrieved UTC: 2026-12-11T13:47:23.244684+00:00",
+    "original_sha256": "0b5244b4b5f8536d1f42103749524201f607830187866e90043480dd7ce040f3",
+    "rights": "Права на публичное распространение этой копии отдельно не подтверждены; копия исключена.",
+    "summary_path": "sources/terms.md"
+  },
+  {
+    "original_path": "met-license.txt",
+    "url": "https://docs.api.met.no/doc/License.html",
+    "retrieved": "Retrieved UTC: 2026-12-11T13:47:07.565689+00:00",
+    "original_sha256": "4a699388996ee8e7b14606ccc566c08d7428c6a80ab99828df7e44cd9be0e683",
+    "rights": "Права на публичное распространение этой копии отдельно не подтверждены; копия исключена.",
+    "summary_path": "sources/met-license.md"
+  },
+  {
+    "original_path": "met.txt",
+    "url": "https://docs.api.met.no/doc/ForecastJSON.html",
+    "retrieved": "Retrieved UTC: 2026-12-11T13:47:07.119203+00:00",
+    "original_sha256": "2123a00e5cfa757d0959c9c02806cda3d5976dd844b36d439c008b5e5c33faef",
+    "rights": "Права на публичное распространение этой копии отдельно не подтверждены; копия исключена.",
+    "summary_path": "sources/met.md"
+  },
+  {
+    "original_path": "vc.txt",
+    "url": "https://www.visualcrossing.com/resources/documentation/weather-api/timeline-weather-api/",
+    "retrieved": "Retrieved UTC: 2026-12-11T13:47:08.524329+00:00",
+    "original_sha256": "b5c6d7ce6e117265d288c4e9870b4dc1a43c8e8355e76ad06d7d99758be74f35",
+    "rights": "Права на публичное распространение этой копии отдельно не подтверждены; копия исключена.",
+    "summary_path": "sources/vc.md"
+  },
+  {
+    "original_path": "model-mapping-source.txt",
+    "url": "https://raw.githubusercontent.com/open-meteo/open-meteo/main/Sources/App/Controllers/ForecastapiController.swift",
+    "retrieved": "Retrieved 2026-12-11 UTC; upstream main is mutable",
+    "original_sha256": "12166b4169086d677cb8e6595b9eb9e65a8f981e5a31beeac519ba08cb9da3f9",
+    "rights": "Права на публичное распространение этой копии отдельно не подтверждены; копия исключена.",
+    "summary_path": "sources/model-mapping-source.md",
+    "upstream_source_sha256": "428e16fa1d634be2de1f8f6b121861b6bc5ee836249bddb63abd9121933db506"
+  },
+  {
+    "original_path": "cc-by-4.0.html",
+    "url": "https://creativecommons.org/licenses/by/4.0/legalcode.en",
+    "retrieved": "Retrieved UTC: 2026-12-11 (точное время не сохранено)",
+    "original_sha256": "af85d252aa55c8ccc33d2a89f2e16b766a1868e634f1d0ba1d401ab69320eca2",
+    "rights": "Права на публичное распространение этой копии отдельно не подтверждены; копия исключена.",
+    "summary_path": "sources/cc-by-4.0.md"
+  }
+]

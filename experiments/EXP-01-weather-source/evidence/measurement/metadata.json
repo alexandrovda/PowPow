@@ -1,0 +1,27 @@
+{
+  "url": "https://api.open-meteo.com/v1/forecast?latitude=45.9237%2C43.35%2C36.16&longitude=6.8694%2C42.45%2C137.67&models=ecmwf_ifs&hourly=temperature_2m%2Cprecipitation%2Csnowfall%2Csnow_depth%2Cwind_speed_10m%2Cwind_gusts_10m%2Cwind_direction_10m%2Cfreezing_level_height&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum%2Csnowfall_sum&forecast_days=11&timezone=GMT&wind_speed_unit=ms",
+  "source": "Open-Meteo",
+  "model_requested": "ecmwf_ifs",
+  "points": [
+    {
+      "name": "Шамони",
+      "latitude": 45.9237,
+      "longitude": 6.8694
+    },
+    {
+      "name": "Эльбрус",
+      "latitude": 43.35,
+      "longitude": 42.45
+    },
+    {
+      "name": "Японские Альпы",
+      "latitude": 36.16,
+      "longitude": 137.67
+    }
+  ],
+  "started_at_utc": "2026-12-11T13:48:34.331409+00:00",
+  "finished_at_utc": "2026-12-11T13:48:34.759779+00:00",
+  "http_status": "200",
+  "bytes": 49447,
+  "sha256": "a32ec6ceb48eb97fc313f0e3f75336d867d727201efeee0886f3f85ea41b2441"
+}
