@@ -1,0 +1,137 @@
+[
+  {
+    "requested": {
+      "name": "Шамони",
+      "latitude": 45.9237,
+      "longitude": 6.8694
+    },
+    "returned": {
+      "latitude": 46.010544,
+      "longitude": 6.714286,
+      "elevation": 1041.0
+    },
+    "first": "2026-12-11T00:00:00",
+    "last": "2026-12-21T23:00:00",
+    "samples": 264,
+    "axis_hours": 264,
+    "nulls": {
+      "temperature_2m": 0,
+      "precipitation": 0,
+      "snowfall": 0,
+      "snow_depth": 0,
+      "wind_speed_10m": 0,
+      "wind_gusts_10m": 0,
+      "wind_direction_10m": 0,
+      "freezing_level_height": 264
+    },
+    "hourly_units": {
+      "time": "iso8601",
+      "temperature_2m": "°C",
+      "precipitation": "mm",
+      "snowfall": "cm",
+      "snow_depth": "m",
+      "wind_speed_10m": "m/s",
+      "wind_gusts_10m": "m/s",
+      "wind_direction_10m": "°",
+      "freezing_level_height": "undefined"
+    },
+    "daily_units": {
+      "time": "iso8601",
+      "temperature_2m_max": "°C",
+      "temperature_2m_min": "°C",
+      "precipitation_sum": "mm",
+      "snowfall_sum": "cm"
+    },
+    "daily_samples": 11
+  },
+  {
+    "requested": {
+      "name": "Эльбрус",
+      "latitude": 43.35,
+      "longitude": 42.45
+    },
+    "returned": {
+      "latitude": 43.33919,
+      "longitude": 42.440117,
+      "elevation": 5446.0
+    },
+    "first": "2026-12-11T00:00:00",
+    "last": "2026-12-21T23:00:00",
+    "samples": 264,
+    "axis_hours": 264,
+    "nulls": {
+      "temperature_2m": 0,
+      "precipitation": 0,
+      "snowfall": 0,
+      "snow_depth": 0,
+      "wind_speed_10m": 0,
+      "wind_gusts_10m": 0,
+      "wind_direction_10m": 0,
+      "freezing_level_height": 264
+    },
+    "hourly_units": {
+      "time": "iso8601",
+      "temperature_2m": "°C",
+      "precipitation": "mm",
+      "snowfall": "cm",
+      "snow_depth": "m",
+      "wind_speed_10m": "m/s",
+      "wind_gusts_10m": "m/s",
+      "wind_direction_10m": "°",
+      "freezing_level_height": "undefined"
+    },
+    "daily_units": {
+      "time": "iso8601",
+      "temperature_2m_max": "°C",
+      "temperature_2m_min": "°C",
+      "precipitation_sum": "mm",
+      "snowfall_sum": "cm"
+    },
+    "daily_samples": 11
+  },
+  {
+    "requested": {
+      "name": "Японские Альпы",
+      "latitude": 36.16,
+      "longitude": 137.67
+    },
+    "returned": {
+      "latitude": 36.168716,
+      "longitude": 137.80519,
+      "elevation": 1057.0
+    },
+    "first": "2026-12-11T00:00:00",
+    "last": "2026-12-21T23:00:00",
+    "samples": 264,
+    "axis_hours": 264,
+    "nulls": {
+      "temperature_2m": 0,
+      "precipitation": 0,
+      "snowfall": 0,
+      "snow_depth": 0,
+      "wind_speed_10m": 0,
+      "wind_gusts_10m": 0,
+      "wind_direction_10m": 0,
+      "freezing_level_height": 264
+    },
+    "hourly_units": {
+      "time": "iso8601",
+      "temperature_2m": "°C",
+      "precipitation": "mm",
+      "snowfall": "cm",
+      "snow_depth": "m",
+      "wind_speed_10m": "m/s",
+      "wind_gusts_10m": "m/s",
+      "wind_direction_10m": "°",
+      "freezing_level_height": "undefined"
+    },
+    "daily_units": {
+      "time": "iso8601",
+      "temperature_2m_max": "°C",
+      "temperature_2m_min": "°C",
+      "precipitation_sum": "mm",
+      "snowfall_sum": "cm"
+    },
+    "daily_samples": 11
+  }
+]

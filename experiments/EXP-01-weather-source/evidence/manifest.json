@@ -1,0 +1,18 @@
+{
+  "measurement/headers.txt": "913eaf0a219e9503dbd354c3addad0510909149529db704a928f03414370f767",
+  "measurement/metadata.json": "58d59cd7e475b77be8651e3221504dcfbb35cf37a8b6c1e52cd60a60826fe93d",
+  "measurement/response.json": "a32ec6ceb48eb97fc313f0e3f75336d867d727201efeee0886f3f85ea41b2441",
+  "source-register.json": "60954b33ff9a7465b2950bd4bfa4878c3c4aed6fe111bfc26d55a09ac6f78d9d",
+  "sources/cc-by-4.0.md": "46ed70a11fe6f731ca3d3626d40fba7f086ee163ff6d2bac0ff120de59ac1074",
+  "sources/ecmwf.md": "a39811eb81a5c17cec275c594943dd07d6bb4e47b912a21cc58de64e7f408446",
+  "sources/forecast.md": "dddce6c7a0b84dcca00573a0562abaac76ef7401ebba6dfb25161ad5f86fe618",
+  "sources/licence.md": "0e807e735d1a96ec41beaa5a92ccb20f685aaffa74e483fd2ec2d63be185afff",
+  "sources/met-license.md": "ef7d0eaf3fd3503ea134fafb76822323974f09504d4a263b733abd7962eb9a35",
+  "sources/met.md": "69b8a1258eb1b35216c925f7845a436f50f379ddd07160119a67a0b2359cc209",
+  "sources/model-mapping-source.md": "f9811b6c42c0c7d8e30d6e747a558f1e1af78469e12bbca292a23ec4b97c6a7a",
+  "sources/pricing.md": "072298b906bb317624cb1439288d25f42cede6488148abf0426b577b72030280",
+  "sources/terms.md": "95b7c6c1fb5f04f1e9c4c021bfeec0016fbbb4ec9a40908b64cc945d92010cc0",
+  "sources/vc.md": "0f50d48bfaea4f099fa23783cbb74669d61224ce1405533da69d468eb34c8e63",
+  "summary.json": "c9f2e52a065b153c88a606ace508062f76af40dcc607eeb7a2d5bc86f2e31021",
+  "verification.txt": "9bf4a5b1e3563708e9f79540ddfe79266cfad8a13ae0599ef31cdd220ad6a064"
+}
