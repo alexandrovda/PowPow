@@ -9,7 +9,7 @@
 | 3. Требования | [03-requirements.md](03-requirements.md) | 536 требований (DATA-41 добавлен); на рассмотрении в PR |
 | 4. Gap Analysis | [04-gap-analysis.md](04-gap-analysis.md) | Согласовано; трассировка обновлена до 536 ID |
 | 5. Архитектура | [05-architecture.md](05-architecture.md), [покрытие требований](05-requirements-coverage.md), [ADR](adr/README.md), [схемы](diagrams/README.md) | K3 согласован концептуально; V1–V6 не подтверждены |
-| 6. План реализации | [06-implementation-plan.md](06-implementation-plan.md), [backlog R1](backlog/README.md), [трассировка](06-requirements-to-tasks.md) | Согласована декомпозиция 69 задач; реализация не начата |
+| 6. План реализации | [06-implementation-plan.md](06-implementation-plan.md), [backlog R1](backlog/README.md), [трассировка](06-requirements-to-tasks.md) | Согласована декомпозиция 69 задач; первая волна интегрирована |
 | 7–8. Реализация, проверка и эксплуатация | `07-deployment.md` | Запланирован |
 
 ## Среда разработки и AI-агенты
@@ -31,8 +31,10 @@
 
 ## Важное замечание о CI
 
-Workflow ENG-01 выполняет только проверки: без registry login, production-секретов и публикации образов на PR, push в master и ручном запуске. Релизный workflow пока отсутствует. Порядок безопасной проверки, ограничения старой платформы и результаты локальных проверок: [ci-verification.md](ci-verification.md). До переноса исправления в master старый workflow базовой ветки остаётся опасным; не запускать его и не создавать PR с запуском старой конфигурации.
+Workflow ENG-01 выполняет только проверки: без registry login, production-секретов и публикации образов на PR, push в master и ручном запуске. Релизный workflow пока отсутствует. Порядок безопасной проверки, ограничения старой платформы и результаты локальных проверок: [ci-verification.md](ci-verification.md). Исправление перенесено в master через PR #78; реальный CI ещё не проверен. Не запускать старые workflow по историческим SHA.
 
 ## Исследования реализации R1
 
 - [ENG-02: выбор .NET 10 LTS](adr/006-supported-dotnet.md) — lifecycle на 2026-12-11, матрица зависимостей и критерии ENG-04; выбор подготовлен для приёмки, обновление кода не выполнено. [Выдержки первичных источников](research/eng-02-source-evidence.md).
+- [EXP-01: погодный источник](experiments/EXP-01-weather-source.md) — условная рекомендация Open-Meteo ECMWF IFS HRES.
+- [Первая волна R1 и контур исполнения](r1-wave1-integration.md) — интеграция, автоматизация, PC-07 и ограничения.
