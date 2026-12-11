@@ -1,5 +1,5 @@
 # https://hub.docker.com/_/microsoft-dotnet
-FROM mcr.microsoft.com/dotnet/sdk:6.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:6.0@sha256:6e46140415bc763fe4dd78b0857f7f11a9503c64c68279a46186d0c6db5e6040 AS build
 WORKDIR /source
 
 # copy csproj and restore as distinct layers
@@ -19,12 +19,10 @@ WORKDIR /source/PowAlertTelegramBot
 RUN dotnet publish --runtime=linux-x64 -c release -o /app --no-restore
 
 # final stage/image
-FROM mcr.microsoft.com/dotnet/aspnet:6.0
+FROM mcr.microsoft.com/dotnet/aspnet:6.0.36@sha256:e70c493f8af7f95bf459cb2b15c7e7a6173228929c2b7a9a6836b19377890e78
 WORKDIR /app
 COPY --from=build /app ./
 # Set the locale
-RUN apt-get update
-RUN apt-get upgrade -y
 ENV LANGUAGE en_RU.UTF-8
 ENV LANG en_RU.UTF-8
 ENV LC_ALL en_RU.UTF-8

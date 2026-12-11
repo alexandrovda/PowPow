@@ -1,0 +1,22 @@
+# Allow only build inputs; no VCS, tests, local credentials or documentation.
+**
+!*.sln
+!settings.json
+!Core/
+!Core/**
+!Infrastructure/
+!Infrastructure/**
+!PowAlertTelegramBot/
+!PowAlertTelegramBot/**
+!WeatherForecastFetcher/
+!WeatherForecastFetcher/**
+**/bin
+**/obj
+**/secrets*.json
+**/.env*
+**/*.pem
+**/*.key
+**/*.pfx
+**/*.p12
+**/NuGet.Config
+**/nuget.config
