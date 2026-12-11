@@ -1,0 +1,1636 @@
+{
+  "version": 1,
+  "release": "R1",
+  "status": "planned",
+  "tasks": [
+    {
+      "id": "EXP-01",
+      "title": "Проверить погодный источник",
+      "inc": "R1.0",
+      "deps": [],
+      "scope": "Исследовать Open-Meteo ECMWF IFS HRES, альтернативы MET Norway/Visual Crossing при необходимости. Официальные условия публичного некоммерческого использования, хранения RAW и атрибуции; фактические ответы разных горных точек, горизонт, интервалы, разрешение, единицы, квоты и batching. Использовать синтетический/публичный каталог и малое число разрешённых запросов.",
+      "accept": "Сохранены воспроизводимые скрипты/обезличенные fixtures, дата и ссылки на официальные условия, таблица параметров и квот. Проверено покрытие ≥10 суток либо выявлен блокер; отдельно source vs model, native vs interpolated. Решение принять/заменить/пересмотреть с основаниями; право хранения не считать подтверждённым при неясности.",
+      "type": "spike",
+      "requirements": [
+        "FC-05",
+        "FC-07",
+        "FC-09",
+        "FC-10",
+        "FC-12",
+        "FC-13",
+        "FC-31",
+        "FC-34",
+        "FC-35",
+        "FC-36",
+        "FC-37",
+        "FC-38",
+        "DATA-14"
+      ]
+    },
+    {
+      "id": "EXP-02",
+      "title": "Измерить объёмы погодных данных",
+      "inc": "R1.0",
+      "deps": [
+        "EXP-01"
+      ],
+      "scope": "На репрезентативных разрешённых fixtures измерить байты RAW и gzip, BSON L1, payload одного и нескольких событий, индексный overhead и время нормализации. Модель R1–R3 на 1/3/5 лет, отдельно backups, projections, journal, storage billing.",
+      "accept": "Приведены выборка, скрипт, измеренные распределения/размеры, расчёт с предположениями и чувствительность к частоте/числу моделей; нет выдачи модельных оценок за факт.",
+      "type": "spike",
+      "requirements": [
+        "FC-12",
+        "FC-13",
+        "FC-14",
+        "FC-30",
+        "FC-31",
+        "FC-32",
+        "DATA-17",
+        "COST-08"
+      ]
+    },
+    {
+      "id": "EXP-03",
+      "title": "Проверить возможности MongoDB Atlas",
+      "inc": "R1.0",
+      "deps": [
+        "ENG-05"
+      ],
+      "scope": "Изолированная БД на выбранном тарифе/эквивалентном стенде с явным обозначением отличий. Multi-document transaction домен+event+outbox и consumer commit, abort, конкурентный CAS, unique index, write/read concern, роли и доступный backup.",
+      "accept": "Позитивные и негативные тесты, конкуренция и crash/abort не оставляют частичной записи; подтверждены или опровергнуты возможности конкретного тарифа; решение V2/ADR-003. Production не использовать.",
+      "type": "spike",
+      "requirements": [
+        "DATA-23",
+        "DATA-24",
+        "DATA-25",
+        "DATA-29",
+        "DATA-30",
+        "DATA-32",
+        "SEC-04",
+        "SEC-05",
+        "DATA-11",
+        "DATA-12"
+      ]
+    },
+    {
+      "id": "EXP-04",
+      "title": "Проверить RabbitMQ и восстановление событий",
+      "inc": "R1.0",
+      "deps": [
+        "EXP-03",
+        "ENG-04",
+        "ENG-05"
+      ],
+      "scope": "Минимальный producer + Mongo event/outbox, topic exchange, две очереди и consumers/inbox. Confirm, mandatory returns, binding validation, ACK after commit, retries/DLQ, revision и fencing, реестр подписок и восстановление после потери тестового брокера.",
+      "accept": "Автоматизированы happy path, добавление третьего consumer без изменения producer, loss confirm, duplicates, crash до/после commit перед ACK, out-of-order, bounded retries и полная потеря брокера. Сохранены исходные EventId, нет повторных логических эффектов. Вывод K3/K2; не создавать универсальный messaging framework.",
+      "type": "spike",
+      "requirements": [
+        "DATA-23",
+        "DATA-24",
+        "DATA-25",
+        "REL-03",
+        "REL-04",
+        "REL-26",
+        "REL-27",
+        "REL-28",
+        "REL-29",
+        "PERF-18",
+        "PERF-19"
+      ]
+    },
+    {
+      "id": "EXP-05",
+      "title": "Измерить ресурсы VM",
+      "inc": "R1.0",
+      "deps": [
+        "EXP-02",
+        "EXP-03",
+        "EXP-04",
+        "ENG-04"
+      ],
+      "scope": "На ограниченном стенде, сопоставимом с VM, два .NET-процесса, RabbitMQ, OTel Collector, ОС/Docker, maintenance. Профиль R1 и burst/backlog, backup concurrency, CPU/RAM/disk/network; сравнить 2/4 ГиБ и K2 при необходимости.",
+      "accept": "Сохранены конфигурация, длительность/нагрузка, пики и p95, OOM/очереди/влияние maintenance, запас ресурса и вывод о конфигурации. Не считать synthetic benchmark доказательством производительности полного R1.",
+      "type": "spike",
+      "requirements": [
+        "PERF-18",
+        "PERF-19",
+        "PERF-23",
+        "PERF-24",
+        "PERF-25",
+        "PERF-27",
+        "PERF-28",
+        "PERF-29"
+      ]
+    },
+    {
+      "id": "EXP-06",
+      "title": "Проверить облачную безопасность",
+      "inc": "R1.0",
+      "deps": [
+        "ENG-05"
+      ],
+      "scope": "В отдельном тестовом контуре проверить Lockbox bootstrap, временную VM identity, GitHub OIDC/WIF, tmpfs, сеть/metadata isolation, Atlas allowlist и S3 append/no-delete; проверять доступность сервисов и условия.",
+      "accept": "Матрица allowed/denied; контейнеры не читают metadata/чужие секреты, обычные роли не удаляют архив/копии, ключи не попадают в логи/образы; документированы ограничения и fallback. Реальные облачные ресурсы/расходы только после согласования.",
+      "type": "spike",
+      "requirements": [
+        "SEC-01",
+        "SEC-02",
+        "SEC-03",
+        "SEC-04",
+        "SEC-05",
+        "SEC-09",
+        "SEC-10",
+        "SEC-11",
+        "SEC-12",
+        "SEC-13",
+        "SEC-15",
+        "SEC-16",
+        "SEC-17",
+        "SEC-29",
+        "DATA-19"
+      ]
+    },
+    {
+      "id": "EXP-07",
+      "title": "Рассчитать полную стоимость",
+      "inc": "R1.0",
+      "deps": [
+        "EXP-01",
+        "EXP-02",
+        "EXP-03",
+        "EXP-05",
+        "EXP-06",
+        "EXP-08"
+      ],
+      "scope": "Текущие официальные тарифы/дата/валюта и налог при применимости: VM/IP/disk, Atlas, S3/requests/egress, независимые копии, secrets, telemetry, weather, сеть, будущие карты/домены. Модель роста 1/3/5 лет и 80/90/100% контроля.",
+      "accept": "Воспроизводимая смета сценариев R1–R3; проверен бюджет 30 USD/месяц либо владелец принимает отклонение/пересмотр. Не создавать платные ресурсы без согласования и не отключать защиту ради экономии.",
+      "type": "spike",
+      "requirements": [
+        "COST-01",
+        "COST-02",
+        "COST-03",
+        "COST-04",
+        "COST-05",
+        "COST-06",
+        "COST-07",
+        "COST-08",
+        "COST-09",
+        "COST-10",
+        "DATA-17",
+        "DATA-18",
+        "SEC-23",
+        "SEC-24",
+        "SEC-25",
+        "SEC-26"
+      ]
+    },
+    {
+      "id": "EXP-08",
+      "title": "Проверить согласованное резервирование",
+      "inc": "R1.0",
+      "deps": [
+        "EXP-03",
+        "EXP-06"
+      ],
+      "scope": "Синтетический MongoDB+RAW набор с ссылками; выбрать согласованный snapshot или паузу записи, независимая encrypted copy, manifest/checksum, no-delete, restore в пустую среду. Проверить DB↔RAW completeness и потерю доступа основного аккаунта.",
+      "accept": "Восстановлены документы/ссылки/RAW и контрольные суммы; отрицательные тесты полномочий, измерены длительность и объём; вывод о механизме V5. Не считать малый набор подтверждением RTO production.",
+      "type": "spike",
+      "requirements": [
+        "DATA-06",
+        "DATA-07",
+        "DATA-08",
+        "DATA-09",
+        "DATA-10",
+        "DATA-11",
+        "DATA-12",
+        "DATA-13",
+        "DATA-18",
+        "DATA-19",
+        "SEC-40"
+      ]
+    },
+    {
+      "id": "ENG-01",
+      "title": "Устранить опасную публикацию latest в CI",
+      "inc": "R1.0",
+      "deps": [],
+      "scope": "Первое изменение репозитория: изолировать PR build/test/scan от push/release; исключить registry login и push prod artifacts из PR и обычного master push; безопасные permissions, фиксация версий, секреты и Docker build context. Сначала безопасный способ проверки workflow и PR; не запускать старый публикующий pipeline.",
+      "accept": "Проверены triggers/permissions и negative path PR/fork/master push; проверочный pipeline не использует prod secrets, не публикует latest/production; сборка/проверки воспроизводимы либо ограничения старой платформы зафиксированы. Разрешение на merge отдельно. Не выполнять release/deploy.",
+      "type": "refactoring",
+      "requirements": [
+        "SEC-07",
+        "SEC-09",
+        "SEC-14",
+        "SEC-27",
+        "SEC-28",
+        "SEC-29",
+        "SEC-30",
+        "SEC-31",
+        "SEC-33",
+        "SEC-34",
+        "SEC-35",
+        "INF-09",
+        "INF-16",
+        "INF-17"
+      ]
+    },
+    {
+      "id": "ENG-02",
+      "title": "Выбрать поддерживаемую .NET-платформу",
+      "inc": "R1.0",
+      "deps": [],
+      "scope": "Проверить официальные lifecycle и поддержку SDK/runtime/контейнеров/зависимостей; составить матрицу совместимости старого кода, MongoDB.Driver, Telegram и библиотек. Определить путь обновления и критерии.",
+      "accept": "Зафиксированы дата/источники, выбранная поддерживаемая версия и причина, список несовместимостей и план ENG-04; без изменения бизнес-логики.",
+      "type": "refactoring",
+      "requirements": [
+        "SEC-07",
+        "SEC-33"
+      ]
+    },
+    {
+      "id": "ENG-03",
+      "title": "Зафиксировать регрессионный базис AS-IS",
+      "inc": "R1.0",
+      "deps": [
+        "ENG-01"
+      ],
+      "scope": "Characterization tests на текущем коде: прогноз, история, сезонность, порог рассылки, профиль, избранное, команды. Использовать fixtures, отметить известные дефекты и неизвестные семантики отдельно от требований.",
+      "accept": "Тесты/описания воспроизводят фактическое поведение, отдельно обозначены дефекты, нет утверждения что старая эвристика является целевой. Не подключать production и не менять функциональность.",
+      "type": "refactoring",
+      "requirements": [
+        "UI-01",
+        "AN-01",
+        "AN-33",
+        "AN-49",
+        "NTF-01",
+        "NTF-23",
+        "USR-03"
+      ]
+    },
+    {
+      "id": "ENG-04",
+      "title": "Обновить платформу и зависимости",
+      "inc": "R1.0",
+      "deps": [
+        "ENG-01",
+        "ENG-02",
+        "ENG-03"
+      ],
+      "scope": "Обновить SDK/runtime/Docker и необходимые зависимости, адаптировать несовместимости минимально. Сохранить регрессионный базис, фиксировать версии, не выполнять архитектурную переработку в этой задаче.",
+      "accept": "Оба приложения собираются/запускаются в тестовой среде, тесты проходят либо известные отличия согласованы; отчёт о dependency scan и применимости проблем, без production push.",
+      "type": "refactoring",
+      "requirements": [
+        "SEC-07",
+        "SEC-33",
+        "SEC-34",
+        "INF-17",
+        "UI-01"
+      ]
+    },
+    {
+      "id": "ENG-05",
+      "title": "Создать изолированное локальное окружение",
+      "inc": "R1.0",
+      "deps": [
+        "ENG-01"
+      ],
+      "scope": "Воспроизводимый Docker Compose для dev/тестов: отдельные Mongo/Rabbit/S3-compatible fixtures, отдельные конфиги и тестовый bot по разрешению, возможность работы без живых API; документация запуска. Может начаться до ENG-04.",
+      "accept": "Чистый запуск и teardown, синтетические данные, negative prod-write test, тестовый Telegram token не в repo, одинаковая процедура запуска в средах насколько применимо.",
+      "type": "refactoring",
+      "requirements": [
+        "INF-08",
+        "INF-09",
+        "INF-10",
+        "INF-11",
+        "INF-12",
+        "INF-13",
+        "INF-14",
+        "INF-15",
+        "INF-16",
+        "SEC-12",
+        "SEC-08"
+      ]
+    },
+    {
+      "id": "ENG-06",
+      "title": "Подготовить автоматические тесты и fixtures",
+      "inc": "R1.0",
+      "deps": [
+        "ENG-04",
+        "ENG-05"
+      ],
+      "scope": "Unit/integration test infrastructure, reusable synthetic forecasts, API failures, controlled clock, test DB и брокер, изоляция тестов, запуск в безопасном CI.",
+      "accept": "Тесты воспроизводимы локально/CI, не зависят от production/погоды; есть примеры happy/failure path и отчёт о проверках.",
+      "type": "refactoring",
+      "requirements": [
+        "INF-15",
+        "INF-17",
+        "FC-35",
+        "DATA-24"
+      ]
+    },
+    {
+      "id": "ENG-07",
+      "title": "Организовать Solution по предметным модулям",
+      "inc": "R1.0",
+      "deps": [
+        "ENG-04",
+        "ENG-06"
+      ],
+      "scope": "Hosts, Modules, BuildingBlocks, Contracts и tests согласно ADR-005; минимальный каркас и composition roots, переносить код только обоснованно.",
+      "accept": "Сборка и тесты, явные границы и владельцы, нет лишних csproj/пустых будущих сервисов, не дублировать бизнес-логику.",
+      "type": "refactoring",
+      "requirements": [
+        "PERF-28",
+        "REL-03"
+      ]
+    },
+    {
+      "id": "ENG-08",
+      "title": "Добавить архитектурные проверки",
+      "inc": "R1.0",
+      "deps": [
+        "ENG-07"
+      ],
+      "scope": "Проверки направления зависимостей Domain/Application/Adapters, отсутствия циклов и доступа к внутренним моделям другого модуля; минимальный Shared Kernel.",
+      "accept": "Тесты проходят на допустимой структуре и обнаруживают намеренное нарушение; проверяются CI.",
+      "type": "refactoring",
+      "requirements": [
+        "PERF-28",
+        "SEC-04"
+      ]
+    },
+    {
+      "id": "ENG-09",
+      "title": "Разделить конфигурацию и секреты сред",
+      "inc": "R1.0",
+      "deps": [
+        "ENG-05",
+        "ENG-04",
+        "EXP-06"
+      ],
+      "scope": "Внешняя типизированная config, validation fail-safe, secret files/runtime injection, отдельные credentials, независимые настройки, документы authoritative source, ротация/revoke. Не создавать prod secrets.",
+      "accept": "Невалидная config блокирует затронутый запуск, секретов нет в логах/артефактах; изменение параметра без rebuild и ротация на тестовом контуре, prod configuration требует согласования.",
+      "type": "refactoring",
+      "requirements": [
+        "SEC-09",
+        "SEC-10",
+        "SEC-11",
+        "SEC-12",
+        "SEC-13",
+        "SEC-14",
+        "SEC-15",
+        "SEC-16",
+        "SEC-17",
+        "INF-24",
+        "INF-25",
+        "INF-26",
+        "INF-27",
+        "INF-28",
+        "INF-29",
+        "INF-30"
+      ]
+    },
+    {
+      "id": "MIG-01",
+      "title": "Инвентаризировать наследуемую модель",
+      "inc": "R1.1",
+      "deps": [
+        "EXP-03"
+      ],
+      "scope": "Описать схемы, типы, связи, старые даты/единицы и неизвестные значения; использовать разрешённую копию/синтетические fixtures, доступ к prod только отдельным решением.",
+      "accept": "Инвентаризация, правила сохранения семантики и список неоднозначностей без публикации prod статистики/PII.",
+      "type": "migration",
+      "requirements": [
+        "DATA-01",
+        "DATA-02",
+        "DATA-05",
+        "DATA-40",
+        "DATA-41",
+        "LOC-07",
+        "USR-03"
+      ]
+    },
+    {
+      "id": "MIG-02",
+      "title": "Защитить существующую историю независимой копией",
+      "inc": "R1.1",
+      "deps": [
+        "MIG-01",
+        "EXP-08"
+      ],
+      "scope": "Согласованный backup legacy DB, отдельный защищённый контур, шифрование, manifest/checksum. Выполнение с реальными данными только с разрешения владельца.",
+      "accept": "Подтверждена защищённая копия и возможность доступа recovery identity, оригинал не изменён.",
+      "type": "migration",
+      "requirements": [
+        "DATA-02",
+        "DATA-05",
+        "DATA-11",
+        "DATA-18",
+        "DATA-19",
+        "DATA-36",
+        "SEC-40"
+      ]
+    },
+    {
+      "id": "MIG-03",
+      "title": "Восстановить наследуемую БД в изоляции",
+      "inc": "R1.1",
+      "deps": [
+        "MIG-02"
+      ],
+      "scope": "Восстановить копию в отдельный контур, проверить связи, полноту и типы, измерить длительность.",
+      "accept": "Restore доказан, prod неизменен, отчёт без PII.",
+      "type": "migration",
+      "requirements": [
+        "DATA-12",
+        "DATA-37",
+        "DATA-39"
+      ]
+    },
+    {
+      "id": "MIG-04",
+      "title": "Спроектировать целевые схемы и индексы",
+      "inc": "R1.1",
+      "deps": [
+        "MIG-01",
+        "EXP-03",
+        "EVT-01"
+      ],
+      "scope": "Схемы владельцев, ключи/индексы, UTC и source semantics, versioned migrations; план миграции в новые коллекции при достаточном объёме.",
+      "accept": "Схемы и правила уникальности/транзакций проверены на fixtures; политика конфликта и rollback описана.",
+      "type": "migration",
+      "requirements": [
+        "DATA-29",
+        "DATA-30",
+        "DATA-32",
+        "DATA-33",
+        "DATA-34",
+        "DATA-35",
+        "DATA-40",
+        "DATA-41",
+        "FC-31",
+        "LOC-01",
+        "USR-01"
+      ]
+    },
+    {
+      "id": "MIG-05",
+      "title": "Мигрировать погодную историю на копии",
+      "inc": "R1.1",
+      "deps": [
+        "MIG-03",
+        "MIG-04"
+      ],
+      "scope": "Перенос legacy прогнозов, типов, дат и provenance без RAW (явная метка), без выдуманной детализации.",
+      "accept": "Сопоставление значений и исходных периодов, повторный запуск без дублей; prod не изменять.",
+      "type": "migration",
+      "requirements": [
+        "FC-05",
+        "FC-30",
+        "FC-31",
+        "FC-37",
+        "DATA-05",
+        "DATA-33",
+        "DATA-34",
+        "DATA-35",
+        "DATA-40",
+        "DATA-41"
+      ]
+    },
+    {
+      "id": "MIG-06",
+      "title": "Мигрировать каталог на копии",
+      "inc": "R1.1",
+      "deps": [
+        "MIG-03",
+        "MIG-04"
+      ],
+      "scope": "Сохранить точки, координаты, метаданные, старые связи и стабильные идентификаторы.",
+      "accept": "Контроль referential integrity, каталог и погодная история связаны; повторяемость.",
+      "type": "migration",
+      "requirements": [
+        "LOC-01",
+        "LOC-04",
+        "LOC-05",
+        "LOC-07",
+        "LOC-29",
+        "LOC-30",
+        "DATA-33",
+        "DATA-34",
+        "DATA-35"
+      ]
+    },
+    {
+      "id": "MIG-07",
+      "title": "Мигрировать пользователей на копии",
+      "inc": "R1.1",
+      "deps": [
+        "MIG-03",
+        "MIG-04",
+        "MIG-06"
+      ],
+      "scope": "Перенести профили, Telegram identity, избранное и подписки, без раскрытия PII; разделить владельцев.",
+      "accept": "Проверены уникальность, ссылки, эквивалентность настроек, отсутствие межпользовательской утечки; повторный запуск.",
+      "type": "migration",
+      "requirements": [
+        "USR-01",
+        "USR-02",
+        "USR-03",
+        "USR-23",
+        "DATA-30",
+        "DATA-33",
+        "DATA-34",
+        "DATA-35",
+        "SEC-37",
+        "SEC-38"
+      ]
+    },
+    {
+      "id": "MIG-08",
+      "title": "Автоматизировать верификацию миграций",
+      "inc": "R1.1",
+      "deps": [
+        "MIG-05",
+        "MIG-06",
+        "MIG-07"
+      ],
+      "scope": "Автоматическое сопоставление количества/содержимого/связей, semantic golden cases для UTC/DST, rollback rehearsal и проверка повторного запуска.",
+      "accept": "Gate B подтверждён на копии; расхождения явно объяснены, перенос prod — отдельное разрешение.",
+      "type": "migration",
+      "requirements": [
+        "DATA-34",
+        "DATA-35",
+        "DATA-36",
+        "DATA-37",
+        "DATA-38",
+        "DATA-39",
+        "DATA-40",
+        "DATA-41",
+        "LOC-07",
+        "USR-03"
+      ]
+    },
+    {
+      "id": "WTH-01",
+      "title": "Реализовать адаптер погодного источника",
+      "inc": "R1.2",
+      "deps": [
+        "EXP-01",
+        "ENG-07"
+      ],
+      "scope": "ACL, HTTP adapter, явная модель, запрос и response metadata, классификация ошибок; fixtures.",
+      "accept": "Проверены параметры/горизонт/ошибки; адаптер не протекает в Domain.",
+      "type": "feature",
+      "requirements": [
+        "FC-05",
+        "FC-07",
+        "FC-10",
+        "FC-13",
+        "FC-21",
+        "FC-34",
+        "FC-37"
+      ]
+    },
+    {
+      "id": "WTH-02",
+      "title": "Реализовать RAW Archive",
+      "inc": "R1.2",
+      "deps": [
+        "EXP-06",
+        "ENG-09",
+        "WTH-01"
+      ],
+      "scope": "Оригинальные байты gzip, метаданные, stable ID/checksum, append-only S3 права.",
+      "accept": "Сбой записи блокирует публикацию; повтор не подменяет оригинал, RAW восстанавливается.",
+      "type": "feature",
+      "requirements": [
+        "FC-12",
+        "FC-13",
+        "DATA-14",
+        "DATA-19",
+        "DATA-22"
+      ]
+    },
+    {
+      "id": "WTH-03",
+      "title": "Реализовать нормализацию",
+      "inc": "R1.2",
+      "deps": [
+        "WTH-01"
+      ],
+      "scope": "Канонические единицы/семантика интервала, null vs zero, known timestamps, source-specific mapping.",
+      "accept": "Golden vectors, неполные данные и исходная семантика, UTC/DST, нет искусственной детализации.",
+      "type": "feature",
+      "requirements": [
+        "FC-05",
+        "FC-14",
+        "FC-16",
+        "FC-31",
+        "FC-34",
+        "FC-36",
+        "FC-37",
+        "FC-38",
+        "DATA-40",
+        "DATA-41"
+      ]
+    },
+    {
+      "id": "WTH-04",
+      "title": "Реализовать валидацию и freshness",
+      "inc": "R1.2",
+      "deps": [
+        "WTH-03"
+      ],
+      "scope": "Валидатор структуры/значений/полноты, правила актуальности по источнику; Q-09/14 согласовать.",
+      "accept": "Невалидное/устаревшее не заменяет last valid; статусы и настройки тестируются.",
+      "type": "feature",
+      "requirements": [
+        "FC-23",
+        "FC-24",
+        "FC-26",
+        "FC-35",
+        "FC-36",
+        "DATA-26",
+        "DATA-27",
+        "SEC-06"
+      ]
+    },
+    {
+      "id": "WTH-05",
+      "title": "Сохранять снимки и публиковать версии атомарно",
+      "inc": "R1.2",
+      "deps": [
+        "MIG-04",
+        "WTH-02",
+        "WTH-03",
+        "WTH-04",
+        "EVT-01"
+      ],
+      "scope": "Snapshot/Series/FetchOperation, transaction с журналом/outbox, revision guard; сохранять все версии.",
+      "accept": "Fault tests atomic commit, repeat, out-of-order, RAW first, event semantics.",
+      "type": "feature",
+      "requirements": [
+        "FC-14",
+        "FC-16",
+        "FC-23",
+        "FC-24",
+        "FC-30",
+        "FC-31",
+        "FC-32",
+        "FC-37",
+        "DATA-22",
+        "DATA-23",
+        "DATA-24",
+        "DATA-25",
+        "DATA-26",
+        "DATA-27"
+      ]
+    },
+    {
+      "id": "WTH-06",
+      "title": "Автономно планировать получение прогнозов",
+      "inc": "R1.2",
+      "deps": [
+        "WTH-05",
+        "MIG-06"
+      ],
+      "scope": "Durable point jobs, bounded parallelism, quota, timeout/backoff, leases, active catalog, no fabricated missed cycles.",
+      "accept": "Отказ точки изолирован, перезапуск, ограничения и last success, число вызовов не зависит от users.",
+      "type": "feature",
+      "requirements": [
+        "FC-09",
+        "FC-10",
+        "FC-11",
+        "FC-19",
+        "FC-20",
+        "FC-21",
+        "FC-22",
+        "SEC-20",
+        "SEC-22",
+        "SEC-24",
+        "SEC-25",
+        "SEC-26",
+        "PERF-13",
+        "PERF-18",
+        "PERF-19",
+        "PERF-20",
+        "PERF-29",
+        "REL-26",
+        "REL-27",
+        "REL-28",
+        "REL-29"
+      ]
+    },
+    {
+      "id": "WTH-07",
+      "title": "Восстанавливать незавершённые погодные операции",
+      "inc": "R1.2",
+      "deps": [
+        "WTH-05",
+        "WTH-06"
+      ],
+      "scope": "Reconcile RAW orphan/metadata/state, recover incomplete, quarantine invalid; не удалять уникальное.",
+      "accept": "Crash tests до/после S3/DB, обнаружение потери RAW, idempotent recovery.",
+      "type": "feature",
+      "requirements": [
+        "DATA-23",
+        "DATA-24",
+        "DATA-25",
+        "DATA-28",
+        "REL-28",
+        "REL-29",
+        "REL-30"
+      ]
+    },
+    {
+      "id": "WTH-08",
+      "title": "Добавить наблюдаемость сборщика",
+      "inc": "R1.2",
+      "deps": [
+        "WTH-05",
+        "WTH-06"
+      ],
+      "scope": "Метрики свежести, полноты, latency, errors, backlog, correlation/health; без PII.",
+      "accept": "Наблюдаемые успешные/неуспешные операции, измерены задержки; интеграция с OPS-05.",
+      "type": "feature",
+      "requirements": [
+        "FC-11",
+        "FC-25",
+        "FC-26",
+        "DATA-28",
+        "REL-08",
+        "REL-09",
+        "REL-10",
+        "REL-11",
+        "REL-15",
+        "REL-16",
+        "PERF-13",
+        "PERF-14"
+      ]
+    },
+    {
+      "id": "EVT-01",
+      "title": "Определить публичные контракты событий",
+      "inc": "R1.3",
+      "deps": [
+        "ENG-07",
+        "EXP-04"
+      ],
+      "scope": "Envelope/ECST payload, versioning, ForecastSnapshotStored/CurrentForecastChanged/WeatherSummaryUpdated, минимизация PII; определить до WTH-05.",
+      "accept": "Контрактные fixtures, совместимость/неизвестная версия, причинность и неизменяемость; scope только R1.",
+      "type": "feature",
+      "requirements": [
+        "DATA-23",
+        "DATA-24",
+        "FC-31",
+        "FC-37"
+      ]
+    },
+    {
+      "id": "EVT-02",
+      "title": "Настроить топологию RabbitMQ",
+      "inc": "R1.3",
+      "deps": [
+        "EXP-04",
+        "ENG-05",
+        "EVT-01"
+      ],
+      "scope": "Topic exchange, очереди потребителей, bindings, DLQ, persistent, scopes; provisioning из config.",
+      "accept": "Топология воспроизводима, routing проверен для всех ожидаемых queues, внутренний доступ.",
+      "type": "feature",
+      "requirements": [
+        "REL-03",
+        "REL-04",
+        "SEC-04",
+        "SEC-05"
+      ]
+    },
+    {
+      "id": "EVT-03",
+      "title": "Реализовать устойчивый Outbox Publisher",
+      "inc": "R1.3",
+      "deps": [
+        "EVT-02",
+        "WTH-05"
+      ],
+      "scope": "Claim/fencing, confirm+mandatory returns, pending/published, retry, дозирование.",
+      "accept": "Crash/loss confirm → повтор того же EventId, ни один committed факт не утрачен.",
+      "type": "feature",
+      "requirements": [
+        "DATA-23",
+        "DATA-24",
+        "DATA-25",
+        "REL-26",
+        "REL-27",
+        "REL-28"
+      ]
+    },
+    {
+      "id": "EVT-04",
+      "title": "Реализовать идемпотентный Consumer и Inbox",
+      "inc": "R1.3",
+      "deps": [
+        "EVT-02",
+        "EVT-01",
+        "EXP-03"
+      ],
+      "scope": "Unique EventId+ConsumerId+generation, commit result/inbox/new facts, ACK after commit, revision guard.",
+      "accept": "Дубли/concurrency/crash after commit/out-of-order проверены.",
+      "type": "feature",
+      "requirements": [
+        "DATA-23",
+        "DATA-24",
+        "DATA-25",
+        "REL-28",
+        "REL-29"
+      ]
+    },
+    {
+      "id": "EVT-05",
+      "title": "Управлять retry и нагрузкой событий",
+      "inc": "R1.3",
+      "deps": [
+        "EVT-03",
+        "EVT-04"
+      ],
+      "scope": "Prefetch, bounded retries/backoff, DLQ, durable failure state, deadlines/backpressure.",
+      "accept": "Нет hot requeue, backlog видим, invalid contract изолирован, повтор не теряет эффект.",
+      "type": "feature",
+      "requirements": [
+        "DATA-28",
+        "REL-27",
+        "REL-28",
+        "REL-29",
+        "REL-30",
+        "SEC-20",
+        "PERF-18",
+        "PERF-19",
+        "PERF-20"
+      ]
+    },
+    {
+      "id": "EVT-06",
+      "title": "Восстанавливать события после потери брокера",
+      "inc": "R1.3",
+      "deps": [
+        "EVT-03",
+        "EVT-04",
+        "EVT-05"
+      ],
+      "scope": "Registry + journal + completion/checkpoint, republish исходных ID, защита от удаления признаков завершения, recovery/replay policy.",
+      "accept": "Полная потеря тестового брокера, rejoin и duplicates без пропущенных фактов/повторных эффектов; не создавать массовый R2 replay.",
+      "type": "feature",
+      "requirements": [
+        "DATA-24",
+        "DATA-25",
+        "REL-28",
+        "DATA-03"
+      ]
+    },
+    {
+      "id": "ANA-01",
+      "title": "Реализовать календарную погодную аналитику",
+      "inc": "R1.3",
+      "deps": [
+        "WTH-03",
+        "EVT-04"
+      ],
+      "scope": "Детерминированные календарные накопления и методы, source revision/algorithm version, местная зона, неполные данные.",
+      "accept": "Golden vectors, версии и provenance, last valid/stale guard, WeatherSummaryUpdated.",
+      "type": "feature",
+      "requirements": [
+        "AN-01",
+        "UI-32",
+        "UI-36",
+        "FC-16",
+        "DATA-03",
+        "PERF-15"
+      ]
+    },
+    {
+      "id": "ANA-02",
+      "title": "Реализовать погодные модели чтения",
+      "inc": "R1.3",
+      "deps": [
+        "ANA-01",
+        "WTH-05"
+      ],
+      "scope": "CurrentForecastView, summary, history, season, индексы; явно различать прогноз и наблюдение, не суммировать повторные версии.",
+      "accept": "Проверены выборки и пересчёт, сортировка, полнота, stale/provenance, читаемый контракт.",
+      "type": "feature",
+      "requirements": [
+        "AN-17",
+        "AN-33",
+        "AN-49",
+        "AN-57",
+        "DATA-03",
+        "DATA-04",
+        "PERF-01",
+        "PERF-02"
+      ]
+    },
+    {
+      "id": "APP-01",
+      "title": "Реализовать Identity & Access",
+      "inc": "R1.4",
+      "deps": [
+        "ENG-07",
+        "MIG-04"
+      ],
+      "scope": "UserAccount и Telegram identity, server authorization, status/roles, минимальный profile.",
+      "accept": "Unique identity, отрицательные тесты доступа и блокировки, атомарные settings.",
+      "type": "feature",
+      "requirements": [
+        "USR-01",
+        "USR-02",
+        "USR-15",
+        "USR-18",
+        "USR-22",
+        "USR-23",
+        "USR-26",
+        "SEC-37",
+        "SEC-38",
+        "DATA-30"
+      ]
+    },
+    {
+      "id": "APP-02",
+      "title": "Реализовать каталог и избранное",
+      "inc": "R1.4",
+      "deps": [
+        "MIG-04",
+        "APP-01"
+      ],
+      "scope": "ForecastPoint/Location/UserFavorites, публичный query и point lifecycle events; без личных точек R2.",
+      "accept": "Регрессия каталога/избранного, связи, авторизация и атомарные изменения.",
+      "type": "feature",
+      "requirements": [
+        "LOC-01",
+        "LOC-04",
+        "LOC-05",
+        "LOC-07",
+        "LOC-29",
+        "LOC-30",
+        "DATA-30"
+      ]
+    },
+    {
+      "id": "APP-03",
+      "title": "Реализовать общие сценарии чтения",
+      "inc": "R1.4",
+      "deps": [
+        "APP-01",
+        "APP-02",
+        "ANA-02"
+      ],
+      "scope": "Структурированные use cases прогноза, сортировки, истории/сезона, freshness и timezone.",
+      "accept": "Тесты без Telegram, отказ UA не блокирует чтение, корректные права и временные зоны.",
+      "type": "feature",
+      "requirements": [
+        "AN-17",
+        "AN-33",
+        "AN-49",
+        "AN-57",
+        "FC-27",
+        "UI-01",
+        "UI-31",
+        "UI-32",
+        "UI-35",
+        "UI-36"
+      ]
+    },
+    {
+      "id": "APP-04",
+      "title": "Реализовать Telegram Adapter",
+      "inc": "R1.4",
+      "deps": [
+        "APP-01",
+        "APP-03"
+      ],
+      "scope": "Polling, обработка входа, rate/size constraints, cancellation и изоляция запросов.",
+      "accept": "Тестовый bot/fixtures, команды, ошибки и лимиты; не нужен публичный HTTP.",
+      "type": "feature",
+      "requirements": [
+        "USR-02",
+        "UI-01",
+        "UI-02",
+        "SEC-06",
+        "SEC-18",
+        "SEC-20"
+      ]
+    },
+    {
+      "id": "APP-05",
+      "title": "Реализовать Telegram Presenter",
+      "inc": "R1.4",
+      "deps": [
+        "APP-03"
+      ],
+      "scope": "Форматирование текста, клавиатуры, графики и ссылки без погодной бизнес-логики.",
+      "accept": "Snapshot/fixture tests интерфейса, понятная свежесть/часовая зона и отсутствие дублирования расчётов.",
+      "type": "feature",
+      "requirements": [
+        "UI-01",
+        "UI-31",
+        "UI-35",
+        "FC-27"
+      ]
+    },
+    {
+      "id": "APP-06",
+      "title": "Проверить регрессию Telegram",
+      "inc": "R1.4",
+      "deps": [
+        "APP-04",
+        "APP-05",
+        "MIG-08"
+      ],
+      "scope": "Сверить с characterization tests, каталог/избранное, прогнозы/историю/сезон.",
+      "accept": "Все согласованные функции работают на тестовых данных; различия утверждены.",
+      "type": "feature",
+      "requirements": [
+        "UI-01",
+        "UI-02",
+        "PERF-01",
+        "PERF-02",
+        "USR-03"
+      ]
+    },
+    {
+      "id": "APP-07",
+      "title": "Регистрировать пользовательскую активность",
+      "inc": "R1.4",
+      "deps": [
+        "APP-01",
+        "APP-04"
+      ],
+      "scope": "Устойчивые факты активности и внутренний UserId, не сохранять private text/лишние координаты; изолировать отказ UA.",
+      "accept": "Тесты событий, доступа и отказа, нет лишних данных/блокировки основного сценария.",
+      "type": "feature",
+      "requirements": [
+        "UA-01",
+        "UA-02",
+        "SEC-37",
+        "SEC-39",
+        "REL-06"
+      ]
+    },
+    {
+      "id": "NOT-01",
+      "title": "Реализовать модель подписок R1",
+      "inc": "R1.5",
+      "deps": [
+        "APP-01",
+        "MIG-04"
+      ],
+      "scope": "Существующие правила рассылки, глобальный threshold/каталог, состояние/версия, migration compatibility.",
+      "accept": "Подписка сохраняется, атомарное изменение, R2 правила не реализуются.",
+      "type": "feature",
+      "requirements": [
+        "NTF-01",
+        "NTF-09",
+        "DATA-30"
+      ]
+    },
+    {
+      "id": "NOT-02",
+      "title": "Оценивать погодные условия и создавать уведомления",
+      "inc": "R1.5",
+      "deps": [
+        "NOT-01",
+        "ANA-01",
+        "EVT-04"
+      ],
+      "scope": "WeatherSummaryUpdated, policy, durable Notification + event/outbox; периодичность R1.",
+      "accept": "Оценка на валидной сводке, основание/версия записаны, отсутствие stale alerts.",
+      "type": "feature",
+      "requirements": [
+        "NTF-01",
+        "NTF-09",
+        "NTF-24",
+        "NTF-31",
+        "NTF-32",
+        "FC-28",
+        "PERF-16"
+      ]
+    },
+    {
+      "id": "NOT-03",
+      "title": "Обеспечить доменную дедупликацию уведомлений",
+      "inc": "R1.5",
+      "deps": [
+        "NOT-02"
+      ],
+      "scope": "Бизнес-ключ уникальности и сравнение неизменившегося основания, concurrent processing.",
+      "accept": "Повтор события/новый одинаковый forecast не создают новую логическую запись.",
+      "type": "feature",
+      "requirements": [
+        "NTF-23",
+        "NTF-24",
+        "NTF-44",
+        "DATA-24"
+      ]
+    },
+    {
+      "id": "NOT-04",
+      "title": "Реализовать устойчивое состояние доставки",
+      "inc": "R1.5",
+      "deps": [
+        "NOT-03",
+        "EVT-04"
+      ],
+      "scope": "Delivery/attempt, lease, retry/deadline, external effect outside transaction, Unknown outcome.",
+      "accept": "Crash/retry/unknown сохраняют историю, пользовательские ошибки изолированы.",
+      "type": "feature",
+      "requirements": [
+        "NTF-24",
+        "NTF-31",
+        "NTF-32",
+        "NTF-38",
+        "NTF-39",
+        "NTF-41",
+        "NTF-44",
+        "NTF-46"
+      ]
+    },
+    {
+      "id": "NOT-05",
+      "title": "Реализовать Telegram Delivery Adapter",
+      "inc": "R1.5",
+      "deps": [
+        "NOT-04"
+      ],
+      "scope": "Rate limits/Retry-After, transient/permanent ошибки, block stop, без гарантии exactly-once.",
+      "accept": "Тесты 429/timeout/block, bounded retries, учёт фактических результатов.",
+      "type": "feature",
+      "requirements": [
+        "NTF-30",
+        "NTF-38",
+        "NTF-39",
+        "NTF-40",
+        "NTF-43",
+        "USR-24"
+      ]
+    },
+    {
+      "id": "NOT-06",
+      "title": "Проверять актуальность перед доставкой",
+      "inc": "R1.5",
+      "deps": [
+        "NOT-04",
+        "APP-01"
+      ],
+      "scope": "Проверка latest basis, status, subscription version, expiry, no Replay send.",
+      "accept": "Stale/blocked/replay не отправляются, гонка внешнего вызова документирована.",
+      "type": "feature",
+      "requirements": [
+        "FC-28",
+        "NTF-42",
+        "NTF-43",
+        "USR-26"
+      ]
+    },
+    {
+      "id": "NOT-07",
+      "title": "Проверить уведомления сквозными тестами",
+      "inc": "R1.5",
+      "deps": [
+        "NOT-05",
+        "NOT-06",
+        "EVT-06"
+      ],
+      "scope": "Fault tests, повтор, порядок, восстановление, потерянный ответ, мониторинг доставки; Q-02 согласовать до приёмки.",
+      "accept": "Отсутствие повторной логической записи, delivery state и ошибки видимы; PERF-17 не объявлен закрытым без решения владельца.",
+      "type": "feature",
+      "requirements": [
+        "NTF-23",
+        "NTF-24",
+        "NTF-38",
+        "NTF-39",
+        "NTF-40",
+        "NTF-41",
+        "NTF-42",
+        "NTF-43",
+        "NTF-44",
+        "NTF-45",
+        "NTF-46",
+        "PERF-16",
+        "PERF-17",
+        "USR-24"
+      ]
+    },
+    {
+      "id": "ADM-01",
+      "title": "Реализовать агрегированную продуктовую аналитику",
+      "inc": "R1.6",
+      "deps": [
+        "APP-07"
+      ],
+      "scope": "DAU/WAU/MAU и популярность общего каталога, согласовать определения активности.",
+      "accept": "Синтетический набор даёт ожидаемые агрегаты, доступ ограничен.",
+      "type": "feature",
+      "requirements": [
+        "UA-04",
+        "UA-05",
+        "INF-34"
+      ]
+    },
+    {
+      "id": "ADM-02",
+      "title": "Реализовать индивидуальную историю активности",
+      "inc": "R1.6",
+      "deps": [
+        "APP-07",
+        "APP-01"
+      ],
+      "scope": "Авторизованный просмотр истории и адресная обратная связь; без лишних PII.",
+      "accept": "Права, retention и выборка проверены, индивидуальные данные не раскрываются неуполномоченным.",
+      "type": "feature",
+      "requirements": [
+        "UA-03",
+        "UA-12",
+        "INF-34",
+        "SEC-37",
+        "SEC-38"
+      ]
+    },
+    {
+      "id": "ADM-03",
+      "title": "Реализовать управление ролями и блокировкой",
+      "inc": "R1.6",
+      "deps": [
+        "APP-01",
+        "ADM-04"
+      ],
+      "scope": "Несколько админов, доверенный grant/revoke, block/unblock, strict authorization.",
+      "accept": "Нет самоповышения, атомарность, отзыв прав и блокировка, аудит.",
+      "type": "feature",
+      "requirements": [
+        "USR-15",
+        "USR-16",
+        "USR-17",
+        "USR-18",
+        "USR-25",
+        "USR-26",
+        "DATA-29"
+      ]
+    },
+    {
+      "id": "ADM-04",
+      "title": "Реализовать административный аудит",
+      "inc": "R1.6",
+      "deps": [
+        "APP-01"
+      ],
+      "scope": "Отдельная история административных действий, actor/action/time/result, без секретов, атомарность значимых изменений.",
+      "accept": "Отличим от UA, доступ ограничен, изменения ролей/конфигурации трассируются.",
+      "type": "feature",
+      "requirements": [
+        "USR-19",
+        "USR-20",
+        "INF-31",
+        "SEC-39"
+      ]
+    },
+    {
+      "id": "ADM-05",
+      "title": "Реализовать Maintenance CLI",
+      "inc": "R1.6",
+      "deps": [
+        "ADM-03",
+        "ADM-04",
+        "APP-02"
+      ],
+      "scope": "Штатные команды каталога, config и diagnostics; отдельные роли, dry-run при необходимости, validation.",
+      "accept": "Штатные операции без ручного редактирования БД, запрет неуполномоченных/опасных операций.",
+      "type": "feature",
+      "requirements": [
+        "INF-28",
+        "INF-29",
+        "INF-30",
+        "INF-31",
+        "INF-32",
+        "INF-33",
+        "INF-35",
+        "INF-36"
+      ]
+    },
+    {
+      "id": "ADM-06",
+      "title": "Реализовать исследовательский экспорт",
+      "inc": "R1.6",
+      "deps": [
+        "WTH-05",
+        "ANA-02"
+      ],
+      "scope": "Изолированный read-only экспорт разрешённых погодных данных CSV, manifest, no PII, throttle.",
+      "accept": "Выборка извлекается воспроизводимо, нет prod-write и влияния сверх ограничений.",
+      "type": "feature",
+      "requirements": [
+        "HIST-18",
+        "HIST-19",
+        "HIST-23",
+        "SEC-08",
+        "INF-07",
+        "INF-11",
+        "PERF-21"
+      ]
+    },
+    {
+      "id": "OPS-01",
+      "title": "Автоматизировать воспроизводимое развёртывание",
+      "inc": "R1.7",
+      "deps": [
+        "ENG-04",
+        "ENG-09",
+        "EXP-05",
+        "EXP-06"
+      ],
+      "scope": "Cloud-init/CLI/Compose, pinned digest/config, protected runtime secrets, чистая VM и restart; не deploy prod без approval.",
+      "accept": "Новый тестовый узел воспроизводимо стартует, recovery использует тот же deploy, нет локальной зависимости уникальных данных.",
+      "type": "infrastructure",
+      "requirements": [
+        "INF-01",
+        "INF-02",
+        "INF-03",
+        "INF-04",
+        "INF-05",
+        "INF-06",
+        "INF-07",
+        "INF-12",
+        "INF-23",
+        "INF-24",
+        "INF-25",
+        "INF-26",
+        "INF-27",
+        "INF-28",
+        "INF-29",
+        "INF-30",
+        "REL-02",
+        "REL-25",
+        "REL-26",
+        "PERF-23",
+        "PERF-24"
+      ]
+    },
+    {
+      "id": "OPS-02",
+      "title": "Реализовать управляемый release pipeline",
+      "inc": "R1.7",
+      "deps": [
+        "ENG-01",
+        "OPS-01"
+      ],
+      "scope": "Release после утверждения, immutable digest, build/scan, manual prod approval, smoke и compatible rollback, WIF если подтверждён.",
+      "accept": "PR не публикует prod, артефакт связан с commit, тестовый release/rollback без prod deployment.",
+      "type": "infrastructure",
+      "requirements": [
+        "SEC-27",
+        "SEC-28",
+        "SEC-29",
+        "SEC-30",
+        "SEC-31",
+        "SEC-32",
+        "SEC-33",
+        "SEC-34",
+        "SEC-35",
+        "SEC-36",
+        "INF-17",
+        "INF-18",
+        "INF-19",
+        "INF-20",
+        "INF-21",
+        "INF-22",
+        "INF-23"
+      ]
+    },
+    {
+      "id": "OPS-03",
+      "title": "Автоматизировать резервирование и retention",
+      "inc": "R1.7",
+      "deps": [
+        "EXP-08",
+        "MIG-03",
+        "OPS-01"
+      ],
+      "scope": "Согласованные DB+RAW копии, отдельный защищённый контур, schedules/checksums/restore, retention и контроль роста; согласовать event completion/retention до очистки.",
+      "accept": "Backup test, независимые credentials/no-delete, alert age, политика удаления не уничтожает уникальные данные или признаки завершения.",
+      "type": "infrastructure",
+      "requirements": [
+        "DATA-01",
+        "DATA-02",
+        "DATA-05",
+        "DATA-06",
+        "DATA-08",
+        "DATA-09",
+        "DATA-11",
+        "DATA-12",
+        "DATA-13",
+        "DATA-14",
+        "DATA-15",
+        "DATA-16",
+        "DATA-17",
+        "DATA-18",
+        "DATA-19",
+        "SEC-40",
+        "COST-09"
+      ]
+    },
+    {
+      "id": "OPS-04",
+      "title": "Проверить disaster recovery",
+      "inc": "R1.7",
+      "deps": [
+        "OPS-01",
+        "OPS-03",
+        "EVT-06",
+        "NOT-07"
+      ],
+      "scope": "Изолированная потеря VM, MongoDB/S3, broker, полная сверка данных/производных/событий, RPO/RTO, безопасный restore.",
+      "accept": "Измеренные RPO/RTO по согласованным целям, no duplicate logical effect, отчёт и ручное утверждение destructive restore.",
+      "type": "infrastructure",
+      "requirements": [
+        "DATA-06",
+        "DATA-07",
+        "DATA-08",
+        "DATA-09",
+        "DATA-10",
+        "DATA-11",
+        "DATA-12",
+        "DATA-13",
+        "REL-28",
+        "REL-29",
+        "REL-30",
+        "REL-31",
+        "REL-32",
+        "DATA-03",
+        "DATA-04"
+      ]
+    },
+    {
+      "id": "OPS-05",
+      "title": "Реализовать эксплуатационный мониторинг и алерты",
+      "inc": "R1.7",
+      "deps": [
+        "WTH-08",
+        "OPS-01"
+      ],
+      "scope": "OpenTelemetry, managed telemetry, independent heartbeat/functional probe/email; correlation, dashboards, thresholds/group/recovery/reports, budget/backup/lag.",
+      "accept": "Проверены fault alerts при VM/Telegram outage и telemetry loss, Q-05 SLO методика, измеряемые метрики и независимый канал.",
+      "type": "infrastructure",
+      "requirements": [
+        "REL-01",
+        "REL-05",
+        "REL-06",
+        "REL-08",
+        "REL-09",
+        "REL-10",
+        "REL-11",
+        "REL-12",
+        "REL-13",
+        "REL-14",
+        "REL-15",
+        "REL-16",
+        "REL-17",
+        "REL-18",
+        "REL-19",
+        "REL-20",
+        "REL-21",
+        "REL-22",
+        "REL-23",
+        "REL-24",
+        "DATA-13",
+        "DATA-17",
+        "NTF-45",
+        "SEC-25",
+        "COST-03",
+        "COST-04",
+        "COST-05",
+        "COST-06"
+      ]
+    },
+    {
+      "id": "OPS-06",
+      "title": "Проверить безопасность и приватность",
+      "inc": "R1.7",
+      "deps": [
+        "ENG-09",
+        "EXP-06",
+        "OPS-01"
+      ],
+      "scope": "Проверить границы/роли/сеть/metadata/secret lifecycle, сканы, минимизацию/изоляцию данных и применимые правовые обязанности Q-03. Collector subset до раннего запуска, полный аудит перед R1.",
+      "accept": "Negative tests, документированные privacy notice/процедуры, нет prod secrets/PII в артефактах, открытые нарушения блокируют затронутый выпуск.",
+      "type": "infrastructure",
+      "requirements": [
+        "SEC-01",
+        "SEC-02",
+        "SEC-03",
+        "SEC-04",
+        "SEC-05",
+        "SEC-06",
+        "SEC-07",
+        "SEC-08",
+        "SEC-09",
+        "SEC-10",
+        "SEC-11",
+        "SEC-12",
+        "SEC-13",
+        "SEC-14",
+        "SEC-15",
+        "SEC-16",
+        "SEC-17",
+        "SEC-18",
+        "SEC-20",
+        "SEC-22",
+        "SEC-23",
+        "SEC-24",
+        "SEC-25",
+        "SEC-26",
+        "SEC-37",
+        "SEC-38",
+        "SEC-39",
+        "SEC-40",
+        "SEC-41",
+        "USR-18",
+        "USR-19",
+        "USR-20",
+        "DATA-29"
+      ]
+    },
+    {
+      "id": "OPS-07",
+      "title": "Проверить производительность и экономику",
+      "inc": "R1.7",
+      "deps": [
+        "EXP-07",
+        "ANA-02",
+        "APP-06",
+        "NOT-07",
+        "OPS-05"
+      ],
+      "scope": "Утвердить профили R1–R3, Q-06, p95 и границы, latency pipeline, backlog recovery/priority, budget monitoring и измерения полного R1.",
+      "accept": "Измерены показатели по каталогу; Q-02 решён владельцем; бюджет/лимиты доказаны или согласован пересмотр, без обещания будущих SLO.",
+      "type": "infrastructure",
+      "requirements": [
+        "PERF-01",
+        "PERF-02",
+        "PERF-11",
+        "PERF-13",
+        "PERF-14",
+        "PERF-15",
+        "PERF-16",
+        "PERF-17",
+        "PERF-18",
+        "PERF-19",
+        "PERF-20",
+        "PERF-21",
+        "PERF-23",
+        "PERF-24",
+        "PERF-25",
+        "PERF-27",
+        "PERF-28",
+        "PERF-29",
+        "COST-01",
+        "COST-02",
+        "COST-03",
+        "COST-04",
+        "COST-05",
+        "COST-06",
+        "COST-07",
+        "COST-08",
+        "COST-09",
+        "COST-10",
+        "SEC-23",
+        "SEC-24",
+        "SEC-25",
+        "SEC-26"
+      ]
+    },
+    {
+      "id": "OPS-08",
+      "title": "Провести приёмку и получить разрешение на выпуск",
+      "inc": "R1.7",
+      "deps": [
+        "MIG-08",
+        "WTH-07",
+        "EVT-06",
+        "APP-06",
+        "NOT-07",
+        "ADM-01",
+        "ADM-02",
+        "ADM-05",
+        "ADM-06",
+        "OPS-02",
+        "OPS-03",
+        "OPS-04",
+        "OPS-05",
+        "OPS-06",
+        "OPS-07"
+      ],
+      "scope": "Проверить 255 ID R1 индивидуально и V1–V6/Gates A–E; evidence, исключения только через решение владельца; план cutover и rollback, отдельное production approval.",
+      "accept": "Все R1 criteria проверены или явно блокируют релиз; подписан отчёт, решение владельца. Не выполнять merge/deploy автоматически.",
+      "type": "infrastructure",
+      "requirements": []
+    }
+  ]
+}
