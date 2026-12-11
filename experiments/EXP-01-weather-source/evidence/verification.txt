@@ -1,0 +1,4 @@
+POW-48: офлайн-проверки; команды из корня репозитория.
+python3 experiments/EXP-01-weather-source/probe.py — успешно.
+python3 -m unittest discover -s experiments/EXP-01-weather-source -v — 10 проверок.
+Полный результат проверяется повторным запуском; сеть не требуется.
